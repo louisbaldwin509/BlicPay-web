@@ -6,7 +6,8 @@ import {
   Phone, QrCode, ShieldCheck, Smartphone, Sparkles, Wallet, X, Fingerprint, Zap, ScanLine, Store,
   Briefcase, UserRound, ChevronRight, ArrowDownLeft, ArrowUpRight, Bell, Home, Clock, Banknote, LayoutGrid, Plus, Eye, Settings, Search, BarChart3, List, ChevronLeft, UtensilsCrossed, Wrench, Bus, Users, FileText, Download } from 'lucide-react';
 // Paj sit la ak adrès yo
-const PAGE_PATH = { home: '/', plans: '/comptes', card: '/carte', business: '/entreprises', security: '/securite', help: '/aide', about: '/a-propos', terms: '/conditions', privacy: '/confidentialite' };
+const PAGE_PATH = { home: '/', plans: '/comptes', card: '/carte', business: '/entreprises', bizapply: '/entreprises/demande', security: '/securite', help: '/aide', about: '/a-propos', terms: '/conditions', privacy: '/confidentialite' };
+const API_BASE = 'https://api.blicpayht.com';
 const PATH_PAGE = Object.fromEntries(Object.entries(PAGE_PATH).map(([k, v]) => [v, k]));
 // Ikòn plan yo (Personnel / Pro / Entreprise)
 // Foto paj Antrepriz: mete non fichye ki nan public/biz/ lè foto yo disponib
@@ -171,7 +172,7 @@ const D = {
   bf6d: ["Bay kesye ou yo aksè san yo pa wè tout kont lan (Antrepriz).", "Donnez accès à vos caissiers sans exposer tout le compte (Entreprise).", "Give cashiers access without exposing the whole account (Business)."],
   bsEyebrow: ["Kijan pou louvri", "Comment ouvrir", "How to open"],
   bsTitle: ["Kont ou pare an kèk etap", "Votre compte prêt en quelques étapes", "Your account in a few steps"],
-  bsSub: ["Ouvè a fèt nan app la. Ekip konfòmite nou an verifye dosye a anvan aktivasyon.", "L’ouverture se fait dans l’app. Notre équipe conformité vérifie le dossier avant l’activation.", "Sign-up happens in the app. Our compliance team reviews your file before activation."],
+  bsSub: ["Pwo: ouvè l dirèkteman nan app la. Antrepriz: ranpli fòmilè demann lan, yon konseye ap akonpaye w.", "Pro : ouverture directe dans l’app. Entreprise : remplissez le formulaire de demande, un conseiller vous accompagne.", "Pro: open it right in the app. Business: fill in the request form and an advisor will guide you."],
   bs1t: ["Chwazi kalite kont lan", "Choisissez le type de compte", "Choose the account type"],
   bs1d: ["Pwo pou travayè endepandan ak ti komès, Antrepriz pou sosyete.", "Pro pour indépendants et petits commerces, Entreprise pour les sociétés.", "Pro for freelancers and small shops, Business for companies."],
   bs2t: ["Ranpli enfòmasyon ak dokiman", "Renseignez infos et documents", "Add details and documents"],
@@ -355,6 +356,77 @@ const D = {
   pnMailT: ["Resi peman BLICPay", "Reçu de paiement BLICPay", "BLICPay payment receipt"],
   pnMailD: ["Resi peman: 1 250 HTG bay Bella Cosmétiques", "Reçu de paiement : 1 250 HTG à Bella Cosmétiques", "Payment receipt: 1,250 HTG to Bella Cosmétiques"],
   pnMailFrom: ["BLICPay", "BLICPay", "BLICPay"],
+  baCrumb: ["Demann kont", "Demande de compte", "Account request"],
+  baTitle: ["Ann pale de biznis ou", "Parlons de votre entreprise", "Let’s talk about your business"],
+  baSub: ["Ranpli fòmilè sa a. Yon konseye BLICPay ap kontakte w pou prepare ouvèti kont Antrepriz ou.", "Remplissez ce formulaire. Un conseiller BLICPay vous contactera pour préparer l’ouverture de votre compte Entreprise.", "Fill in this form. A BLICPay advisor will contact you to prepare your Business account."],
+  baNext: ["Sa k ap pase apre", "Ce qui se passe ensuite", "What happens next"],
+  baN1t: ["Nou etidye demann ou", "Nous étudions votre demande", "We review your request"],
+  baN1d: ["Ekip nou an gade enfòmasyon sou sosyete w la.", "Notre équipe examine les informations de votre société.", "Our team reviews your company details."],
+  baN2t: ["Yon konseye kontakte w", "Un conseiller vous contacte", "An advisor contacts you"],
+  baN2d: ["Pa imèl oswa telefòn, pou konprann bezwen w yo.", "Par e-mail ou téléphone, pour comprendre vos besoins.", "By email or phone, to understand your needs."],
+  baN3t: ["Dokiman ak verifikasyon", "Documents et vérification", "Documents & verification"],
+  baN3d: ["Nou verifye sosyete a ak benefisyè efektif yo (KYB).", "Nous vérifions la société et ses bénéficiaires effectifs (KYB).", "We verify the company and its beneficial owners (KYB)."],
+  baN4t: ["Aktivasyon kont lan", "Activation du compte", "Account activation"],
+  baN4d: ["Kont Antrepriz ou pare pou touche ak peye.", "Votre compte Entreprise est prêt à encaisser et payer.", "Your Business account is ready to get paid and pay."],
+  baPrivacy: ["Enfòmasyon ou yo rete konfidansyèl.", "Vos informations restent confidentielles.", "Your information stays confidential."],
+  baSecCompany: ["Sosyete a", "La société", "The company"],
+  baSecContact: ["Moun pou kontakte", "Votre contact", "Your contact details"],
+  baCompany: ["Non ofisyèl sosyete a", "Raison sociale", "Legal company name"],
+  baLegal: ["Fòm jiridik", "Forme juridique", "Legal form"],
+  baSector: ["Sektè aktivite", "Secteur d’activité", "Industry"],
+  baCity: ["Vil", "Ville", "City"],
+  baCountry: ["Peyi", "Pays", "Country"],
+  baEmployees: ["Kantite anplwaye", "Nombre d’employés", "Employees"],
+  baVolume: ["Volim chak mwa (estimasyon)", "Volume mensuel estimé", "Estimated monthly volume"],
+  baWebsite: ["Sit entènèt", "Site web", "Website"],
+  baName: ["Non konplè", "Nom complet", "Full name"],
+  baJob: ["Fonksyon", "Fonction", "Job title"],
+  baJobPh: ["Ex: Direktè finans", "Ex. : Directeur financier", "e.g. Finance Director"],
+  baEmail: ["Imèl pwofesyonèl", "E-mail professionnel", "Work email"],
+  baEmailPh: ["non@sosyete.com", "nom@entreprise.com", "name@company.com"],
+  baEmailHint: ["Sèvi ak imèl sosyete w la — Gmail, Yahoo, Hotmail… pa aksepte.", "Utilisez l’e-mail de votre société — Gmail, Yahoo, Hotmail… ne sont pas acceptés.", "Use your company email — Gmail, Yahoo, Hotmail… are not accepted."],
+  baPhone: ["Telefòn", "Téléphone", "Phone"],
+  baMessage: ["Kijan nou ka ede w?", "Comment pouvons-nous vous aider ?", "How can we help?"],
+  baMessagePh: ["Ex: peman QR nan 3 boutik, peye founisè…", "Ex. : encaissement QR dans 3 boutiques, paiement des fournisseurs…", "e.g. QR payments in 3 stores, paying suppliers…"],
+  baOptional: ["opsyonèl", "facultatif", "optional"],
+  baChoose: ["Chwazi…", "Choisir…", "Select…"],
+  baLf1: ["S.A.", "S.A.", "S.A."],
+  baLf2: ["SNC / SARL", "SNC / SARL", "SNC / LLC"],
+  baLf3: ["Antrepriz endividyèl", "Entreprise individuelle", "Sole proprietorship"],
+  baLf4: ["ONG", "ONG", "NGO"],
+  baLf5: ["Koperativ", "Coopérative", "Cooperative"],
+  baLf6: ["Asosyasyon / fondasyon", "Association / fondation", "Association / foundation"],
+  baLf7: ["Lòt", "Autre", "Other"],
+  baSc1: ["Komès an detay", "Commerce de détail", "Retail"],
+  baSc2: ["Restoran & otèl", "Restauration & hôtellerie", "Food & hospitality"],
+  baSc3: ["Transpò & lojistik", "Transport & logistique", "Transport & logistics"],
+  baSc4: ["Enpòtasyon / ekspòtasyon", "Import / export", "Import / export"],
+  baSc5: ["Sèvis pwofesyonèl", "Services professionnels", "Professional services"],
+  baSc6: ["Sante", "Santé", "Healthcare"],
+  baSc7: ["Edikasyon", "Éducation", "Education"],
+  baSc8: ["Teknoloji & telekom", "Technologie & télécoms", "Technology & telecom"],
+  baSc9: ["ONG & imanitè", "ONG & humanitaire", "NGO & humanitarian"],
+  baSc10: ["Lòt", "Autre", "Other"],
+  baEm1: ["1 – 10", "1 – 10", "1 – 10"],
+  baEm2: ["11 – 50", "11 – 50", "11 – 50"],
+  baEm3: ["51 – 200", "51 – 200", "51 – 200"],
+  baEm4: ["Plis pase 200", "Plus de 200", "200+"],
+  baVo1: ["Mwens pase 250 000 HTG", "Moins de 250 000 HTG", "Under 250,000 HTG"],
+  baVo2: ["250 000 – 1 000 000 HTG", "250 000 – 1 000 000 HTG", "250,000 – 1,000,000 HTG"],
+  baVo3: ["1 – 5 milyon HTG", "1 – 5 millions HTG", "1 – 5 million HTG"],
+  baVo4: ["5 – 20 milyon HTG", "5 – 20 millions HTG", "5 – 20 million HTG"],
+  baVo5: ["Plis pase 20 milyon HTG", "Plus de 20 millions HTG", "Over 20 million HTG"],
+  baConsent: ["Mwen dakò pou BLICPay kontakte m sou demann sa a epi itilize enfòmasyon yo dapre", "J’accepte d’être contacté(e) par BLICPay au sujet de cette demande et que mes informations soient traitées selon la", "I agree to be contacted by BLICPay about this request and for my information to be processed under the"],
+  baSubmit: ["Voye demann lan", "Envoyer la demande", "Submit request"],
+  baSending: ["N ap voye…", "Envoi…", "Sending…"],
+  baDoneT: ["Mèsi! Nou resevwa demann ou", "Merci ! Votre demande est envoyée", "Thank you! Your request is in"],
+  baDoneD: ["Yon konseye BLICPay ap kontakte w byento. Nou voye yon konfimasyon sou imèl pwofesyonèl ou.", "Un conseiller BLICPay vous contactera prochainement. Une confirmation a été envoyée à votre e-mail professionnel.", "A BLICPay advisor will contact you shortly. A confirmation was sent to your work email."],
+  baBack: ["Retounen nan paj Antrepriz", "Retour à la page Entreprises", "Back to Business"],
+  baErrReq: ["Tanpri ranpli tout chan ki gen *.", "Veuillez remplir tous les champs marqués *.", "Please fill in all fields marked *."],
+  baErrEmail: ["Adrès imèl la pa valab.", "Adresse e-mail invalide.", "Invalid email address."],
+  baErrFree: ["Tanpri sèvi ak yon imèl pwofesyonèl (pa Gmail, Yahoo, Hotmail…).", "Veuillez utiliser un e-mail professionnel (pas Gmail, Yahoo, Hotmail…).", "Please use a work email (not Gmail, Yahoo, Hotmail…)."],
+  baErrConsent: ["Tanpri aksepte pou nou kontakte w.", "Veuillez accepter d’être contacté(e).", "Please agree to be contacted."],
+  baErrServer: ["Gen yon erè. Eseye ankò.", "Une erreur est survenue. Réessayez.", "Something went wrong. Please try again."],
   navHome: ['Akèy', 'Accueil', 'Home'],
   navSecurity: ['Sekirite', 'Sécurité', 'Security'],
   navHelp: ['Èd', 'Aide', 'Help'],
@@ -438,7 +510,7 @@ const D = {
   plBizPriceSub: ['Frè ouvèti yon sèl fwa — pa gen abònman', 'Frais d’ouverture unique — sans abonnement', 'One-time opening fee — no subscription'],
   plPopular: ['Pi popilè', 'Le plus choisi', 'Most popular'],
   plOpenPersonal: ['Louvri yon kont pèsonèl', 'Ouvrir un compte personnel', 'Open a personal account'],
-  plOpenBusiness: ['Louvri yon kont antrepriz', 'Ouvrir un compte entreprise', 'Open a business account'],
+  plOpenBusiness: ["Mande yon kont antrepriz", "Demander un compte entreprise", "Request a business account"],
   p1: ['Voye lajan bay fanmi w an 2 segonn — gratis', 'Envoyez de l’argent à vos proches en 2 secondes — gratuitement', 'Send money to loved ones in 2 seconds — free'],
   p2: ['Rechaje ak MonCash, NatCash oswa nan ajans', 'Rechargez avec MonCash, NatCash ou en agence', 'Top up with MonCash, NatCash or at a branch'],
   p3: ['Resevwa lajan ak kòd QR pèsonèl ou', 'Recevez de l’argent avec votre QR code personnel', 'Receive money with your personal QR code'],
@@ -1027,6 +1099,116 @@ function PhotoNotifs({ t }) {
   );
 }
 
+// Fòmilè demann kont Antrepriz (tankou "Contact sales" gwo antrepriz yo) — imèl pwofesyonèl obligatwa
+const FREE_MAIL = ['gmail.com', 'googlemail.com', 'yahoo.com', 'yahoo.fr', 'yahoo.ca', 'ymail.com', 'rocketmail.com', 'hotmail.com', 'hotmail.fr', 'hotmail.ca', 'outlook.com', 'outlook.fr', 'live.com', 'live.fr', 'msn.com', 'icloud.com', 'me.com', 'mac.com', 'aol.com', 'protonmail.com', 'proton.me', 'pm.me', 'gmx.com', 'gmx.fr', 'mail.com', 'zoho.com', 'yandex.com', 'orange.fr', 'wanadoo.fr', 'free.fr', 'laposte.net', 'yopmail.com', 'mailinator.com', 'tutanota.com'];
+function BizApplyForm({ t, lang, nav }) {
+  const [f, setF] = useState({ companyName: '', legalForm: '', sector: '', city: '', country: 'Haïti', website: '', employeesRange: '', monthlyVolume: '', contactName: '', jobTitle: '', email: '', phone: '', message: '', company_site: '' });
+  const [consent, setConsent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [done, setDone] = useState(false);
+  const set = (k) => (e) => setF((o) => ({ ...o, [k]: e.target.value }));
+  const dom = f.email.trim().toLowerCase().split('@')[1] || '';
+  const emailBad = f.email.includes('@') && dom.includes('.') ? (FREE_MAIL.includes(dom) ? 'free' : '') : '';
+  const req = ['companyName', 'legalForm', 'sector', 'city', 'monthlyVolume', 'contactName', 'jobTitle', 'email', 'phone'];
+  const submit = async (e) => {
+    e.preventDefault(); setErr('');
+    if (req.some((k) => !String(f[k]).trim())) return setErr(t('baErrReq'));
+    if (!/^[^\s@]+@([a-z0-9-]+\.)+[a-z]{2,}$/i.test(f.email.trim())) return setErr(t('baErrEmail'));
+    if (emailBad) return setErr(t('baErrFree'));
+    if (!consent) return setErr(t('baErrConsent'));
+    setBusy(true);
+    try {
+      const r = await fetch(`${API_BASE}/business-leads`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...f, lang }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || t('baErrServer'));
+      setDone(true); window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (x) { setErr(x.message || t('baErrServer')); } finally { setBusy(false); }
+  };
+  const inp = 'w-full h-12 rounded-xl border px-3.5 text-[15px] outline-none transition focus:border-[#0891B2] focus:ring-4 focus:ring-[#0891B2]/10 bg-white';
+  const Lbl = ({ k, opt }) => <span className="block text-[13px] font-semibold mb-1.5" style={{ color: C.ink }}>{t(k)}{opt ? <span className="font-normal" style={{ color: C.muted }}> · {t('baOptional')}</span> : <span style={{ color: '#E11D48' }}> *</span>}</span>;
+  const Sel = ({ k, opts }) => (
+    <select value={f[k]} onChange={set(k)} className={inp + ' appearance-none pr-10'} style={{ borderColor: C.border, color: f[k] ? C.ink : C.muted, backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27 fill=%27none%27 stroke=%27%235D6B7E%27 stroke-width=%272%27%3E%3Cpath d=%27m4 6 4 4 4-4%27/%3E%3C/svg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 14px center' }}>
+      <option value="">{t('baChoose')}</option>
+      {opts.map((o) => <option key={o} value={t(o)}>{t(o)}</option>)}
+    </select>
+  );
+  const steps = ['baN1', 'baN2', 'baN3', 'baN4'];
+  return (
+    <section className="relative" style={{ background: C.bg }}>
+      <div className="absolute inset-x-0 top-0 h-[420px]" style={{ background: `radial-gradient(800px 420px at 85% -10%, rgba(34,211,238,.16), transparent 60%), linear-gradient(165deg, ${C.night} 0%, ${C.navyDeep} 60%, #0E2E66 100%)` }} />
+      <div className="relative max-w-6xl mx-auto px-5 pt-10 pb-20 grid lg:grid-cols-[0.9fr_1.1fr] gap-10 items-start">
+        {/* kolòn gòch */}
+        <div className="text-white lg:sticky lg:top-24">
+          <div className="flex items-center gap-2 text-[13px]" style={{ color: 'rgba(255,255,255,.65)' }}>
+            <button onClick={() => nav('home')} className="hover:text-white">{t('navHome')}</button><ChevronRight size={14} />
+            <button onClick={() => nav('business')} className="hover:text-white">{t('navBusiness')}</button><ChevronRight size={14} />
+            <span className="text-white font-semibold">{t('baCrumb')}</span>
+          </div>
+          <span className="mt-6 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[12.5px] font-bold" style={{ background: 'rgba(34,211,238,.12)', color: C.cyan, border: '1px solid rgba(34,211,238,.3)' }}><Building2 size={14} />{t('plBusiness')}</span>
+          <h1 className="mt-5 text-[34px] sm:text-[46px] leading-[1.06] tracking-tight" style={{ ...display, fontWeight: 800 }}>{t('baTitle')}</h1>
+          <p className="mt-4 text-[17px] leading-relaxed" style={{ color: 'rgba(255,255,255,.74)' }}>{t('baSub')}</p>
+          <div className="mt-8 lg:mt-14 rounded-[24px] p-6 bg-white" style={{ color: C.ink, border: `1px solid ${C.border}`, boxShadow: '0 30px 60px -36px rgba(11,27,51,.35)' }}>
+            <p className="text-[12px] font-bold uppercase tracking-wider" style={{ color: C.sky }}>{t('baNext')}</p>
+            <ol className="mt-4 space-y-4">
+              {steps.map((k, n) => (
+                <li key={k} className="flex gap-3.5">
+                  <span className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-[13px] font-extrabold text-white" style={{ background: n === 3 ? `linear-gradient(135deg, ${C.cyan}, ${C.navy})` : C.navyDeep }}>{n + 1}</span>
+                  <div><p className="text-[15px] font-bold" style={display}>{t(`${k}t`)}</p><p className="text-[13.5px] leading-relaxed" style={{ color: C.muted }}>{t(`${k}d`)}</p></div>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-5 pt-5 border-t flex items-center gap-2.5 text-[13px]" style={{ borderColor: C.border, color: C.muted }}><Lock size={15} color={C.sky} />{t('baPrivacy')}</div>
+          </div>
+        </div>
+        {/* fòmilè */}
+        <div className="rounded-[28px] bg-white p-6 sm:p-9 border" style={{ borderColor: C.border, boxShadow: '0 40px 80px -40px rgba(11,27,51,.4)' }}>
+          {done ? (
+            <div className="py-10 text-center">
+              <span className="mx-auto w-16 h-16 rounded-full flex items-center justify-center" style={{ background: 'rgba(16,185,129,.12)' }}><Check size={30} color="#0E9F6E" strokeWidth={3} /></span>
+              <h2 className="mt-6 text-[28px] tracking-tight" style={{ ...display, fontWeight: 800, color: C.ink }}>{t('baDoneT')}</h2>
+              <p className="mt-3 text-[16px] leading-relaxed max-w-md mx-auto" style={{ color: C.muted }}>{t('baDoneD')}</p>
+              <button onClick={() => nav('business')} className="lp2-btn mt-8 h-12 px-6 rounded-full font-bold text-white inline-flex items-center gap-2" style={{ background: C.navyDeep }}>{t('baBack')}<ArrowRight size={18} /></button>
+            </div>
+          ) : (
+            <form onSubmit={submit} noValidate>
+              <p className="text-[12px] font-bold uppercase tracking-wider" style={{ color: C.sky }}>{t('baSecCompany')}</p>
+              <div className="mt-4 grid sm:grid-cols-2 gap-4">
+                <label className="sm:col-span-2"><Lbl k="baCompany" /><input className={inp} style={{ borderColor: C.border }} value={f.companyName} onChange={set('companyName')} autoComplete="organization" /></label>
+                <label><Lbl k="baLegal" /><Sel k="legalForm" opts={['baLf1', 'baLf2', 'baLf3', 'baLf4', 'baLf5', 'baLf6', 'baLf7']} /></label>
+                <label><Lbl k="baSector" /><Sel k="sector" opts={['baSc1', 'baSc2', 'baSc3', 'baSc4', 'baSc5', 'baSc6', 'baSc7', 'baSc8', 'baSc9', 'baSc10']} /></label>
+                <label><Lbl k="baCity" /><input className={inp} style={{ borderColor: C.border }} value={f.city} onChange={set('city')} autoComplete="address-level2" /></label>
+                <label><Lbl k="baCountry" opt /><input className={inp} style={{ borderColor: C.border }} value={f.country} onChange={set('country')} autoComplete="country-name" /></label>
+                <label><Lbl k="baEmployees" opt /><Sel k="employeesRange" opts={['baEm1', 'baEm2', 'baEm3', 'baEm4']} /></label>
+                <label><Lbl k="baVolume" /><Sel k="monthlyVolume" opts={['baVo1', 'baVo2', 'baVo3', 'baVo4', 'baVo5']} /></label>
+                <label className="sm:col-span-2"><Lbl k="baWebsite" opt /><input className={inp} style={{ borderColor: C.border }} value={f.website} onChange={set('website')} placeholder="https://" autoComplete="url" /></label>
+              </div>
+              <p className="mt-9 text-[12px] font-bold uppercase tracking-wider" style={{ color: C.sky }}>{t('baSecContact')}</p>
+              <div className="mt-4 grid sm:grid-cols-2 gap-4">
+                <label><Lbl k="baName" /><input className={inp} style={{ borderColor: C.border }} value={f.contactName} onChange={set('contactName')} autoComplete="name" /></label>
+                <label><Lbl k="baJob" /><input className={inp} style={{ borderColor: C.border }} value={f.jobTitle} onChange={set('jobTitle')} autoComplete="organization-title" placeholder={t('baJobPh')} /></label>
+                <label className="sm:col-span-2"><Lbl k="baEmail" />
+                  <input type="email" className={inp} style={{ borderColor: emailBad ? '#E11D48' : C.border }} value={f.email} onChange={set('email')} autoComplete="email" placeholder={t('baEmailPh')} />
+                  <span className="mt-1.5 flex items-center gap-1.5 text-[12.5px]" style={{ color: emailBad ? '#E11D48' : C.muted }}>{emailBad ? <AlertTriangle size={14} /> : <Mail size={14} />}{emailBad ? t('baErrFree') : t('baEmailHint')}</span>
+                </label>
+                <label className="sm:col-span-2"><Lbl k="baPhone" /><input type="tel" className={inp} style={{ borderColor: C.border }} value={f.phone} onChange={set('phone')} autoComplete="tel" placeholder="+509" /></label>
+                <label className="sm:col-span-2"><Lbl k="baMessage" opt /><textarea rows={4} className={inp + ' h-auto py-3 resize-y'} style={{ borderColor: C.border }} value={f.message} onChange={set('message')} placeholder={t('baMessagePh')} /></label>
+                <input tabIndex={-1} autoComplete="off" value={f.company_site} onChange={set('company_site')} className="absolute -left-[9999px] w-px h-px opacity-0" aria-hidden="true" />
+              </div>
+              <label className="mt-6 flex items-start gap-3 text-[13.5px] leading-relaxed cursor-pointer" style={{ color: C.muted }}>
+                <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 w-4 h-4 accent-[#0891B2] shrink-0" />
+                <span>{t('baConsent')} <button type="button" onClick={() => nav('privacy')} className="font-semibold underline" style={{ color: C.navy }}>{t('privacy')}</button>.</span>
+              </label>
+              {err && <p className="mt-5 rounded-xl px-4 py-3 text-[14px] flex items-start gap-2" style={{ background: '#FFF1F2', color: '#BE123C' }}><AlertTriangle size={17} className="shrink-0 mt-0.5" />{err}</p>}
+              <button type="submit" disabled={busy} className="lp2-btn mt-6 w-full h-13 py-3.5 rounded-full font-bold text-white inline-flex items-center justify-center gap-2 disabled:opacity-60" style={{ background: `linear-gradient(135deg, ${C.navy}, ${C.navyDeep})`, boxShadow: '0 16px 34px -14px rgba(10,31,69,.6)' }}>{busy ? t('baSending') : t('baSubmit')}{!busy && <ArrowRight size={18} />}</button>
+            </form>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // Menm kad iPhone titàn ak paj akèy la, men nan nenpòt gwosè (tout mezi yo pwopòsyonèl, san transform → tèks yo rete klè)
 function IPhoneFrame({ w = 220, dark = false, screenBg = '#fff', children }) {
   const k = w / 330, px = (v) => Math.round(v * k * 10) / 10;
@@ -1249,7 +1431,7 @@ function CardImg({ src, style, className = '' }) {
   );
 }
 
-export default function Landing({ onStart, lang, setLang }) {
+export default function Landing({ onStart: onStartApp, lang, setLang }) {
   const i = IDX[lang] ?? 0;
   const t = (k) => (Array.isArray(D[k]) ? D[k][i] : k);
   const [menu, setMenu] = useState(false);
@@ -1280,9 +1462,11 @@ export default function Landing({ onStart, lang, setLang }) {
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
   useEffect(() => {
-    const titles = { home: 'BLICPay', plans: t('navPlans'), card: t('navCard'), business: t('navBusiness'), security: t('navSecurity'), help: t('navHelp'), about: t('about'), terms: t('terms'), privacy: t('privacy') };
+    const titles = { home: 'BLICPay', plans: t('navPlans'), card: t('navCard'), business: t('navBusiness'), bizapply: t('baCrumb'), security: t('navSecurity'), help: t('navHelp'), about: t('about'), terms: t('terms'), privacy: t('privacy') };
     document.title = page === 'home' ? 'BLICPay — ' + t('footDesc') : `${titles[page]} · BLICPay`;
   }, [page, lang]);
+  // Kont Antrepriz pa ouvri dirèkteman ankò: fòmilè demann lan pito
+  const onStart = (m) => (m === 'register-business' ? nav('bizapply') : onStartApp(m));
   const NAV = [['plans', 'navPlans'], ['card', 'navCard'], ['business', 'navBusiness'], ['security', 'navSecurity'], ['help', 'navHelp']];
 
   // ---- Seksyon yo (chak paj itilize sa l bezwen)
@@ -2486,6 +2670,7 @@ export default function Landing({ onStart, lang, setLang }) {
   );
 
   const PAGE_CONTENT = {
+    bizapply: <BizApplyForm t={t} lang={lang} nav={nav} />,
     home: <>{heroSec}{statsBand}{servicesSec}{howSec}{plansTeaser}{cardTeaser}{securityTeaser}{bizTeaser}{ctaSec}</>,
     plans: <><PageHero title={t('phPlansT')} sub={t('phPlansS')} eyebrow={t('navPlans')} />{plansSec}{ctaSec}</>,
     card: <>{cardSec}{whereSec}{cardHow}<QaSec base={200} n={5} eyebrow="faqTitle" title="cqTitle" />{ctaSec}</>,

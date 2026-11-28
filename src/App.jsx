@@ -2790,7 +2790,7 @@ export default function BlicPayApp() {
       <div className={view === 'landing' || isBizDash || view === 'auth' || view === 'forgotpassword' ? 'w-full min-h-full' : deskShell ? 'max-w-2xl mx-auto rounded-[28px] border pb-6' : 'max-w-md mx-auto min-h-full'}
         style={deskShell ? { background: '#fff', borderColor: C.border, boxShadow: '0 20px 50px -30px rgba(11,27,51,.35)' } : { background: C.bg }}>
         {view === 'landing' ? (
-          <Landing onStart={(m) => { setRegKind(m === 'register-business' ? 'business' : m === 'register-pro' ? 'pro' : 'personal'); setAuthMode(m.startsWith('register') ? 'register' : 'login'); setRegisterStep(1); setAuthError(''); setBetaNotice(''); setView('auth'); }} lang={lang} setLang={setLang} />
+          <Landing onStart={(m) => { setRegKind(m === 'register-pro' ? 'pro' : 'personal'); setAuthMode(m.startsWith('register') ? 'register' : 'login'); setRegisterStep(1); setAuthError(''); setBetaNotice(''); setView('auth'); }} lang={lang} setLang={setLang} />
         ) : (
         <>
 
@@ -2982,8 +2982,8 @@ export default function BlicPayApp() {
               <div className="mt-7">
                 {(() => null)()}
                 {registerStep === 1 && (
-                  <div className="grid grid-cols-3 gap-2 mb-6">
-                    {[['personal', User, tt('Pèsonèl@@acct'), tt('Gratis')], ['pro', Briefcase, tt('Pwofesyonèl@@acct'), tt('Endepandan, komèsan')], ['business', Building2, tt('Antrepriz@@acct'), tt('Sosyete, ONG')]].map(([k, Icon, label, sub]) => (
+                  <div className="grid grid-cols-2 gap-2 mb-2">
+                    {[['personal', User, tt('Pèsonèl@@acct'), tt('Gratis')], ['pro', Briefcase, tt('Pwofesyonèl@@acct'), tt('Endepandan, komèsan')]].map(([k, Icon, label, sub]) => (
                       <button key={k} type="button" onClick={() => { setRegKind(k); setAuthError(''); }} className="rounded-xl flex flex-col items-center justify-center gap-1 px-2 py-3 text-sm font-semibold text-center"
                         style={{ border: `1.5px solid ${regKind === k ? C.navy : C.border}`, background: regKind === k ? '#EEF3FB' : '#fff', color: regKind === k ? C.navy : C.ink }}>
                         <Icon size={19} /> <span>{label}</span>
@@ -2991,6 +2991,13 @@ export default function BlicPayApp() {
                       </button>
                     ))}
                   </div>
+                )}
+                {registerStep === 1 && (
+                  <a href="/entreprises/demande" className="mb-6 flex items-center gap-2.5 rounded-xl px-3.5 py-3 text-[13px]" style={{ background: '#F5F8FC', border: `1px solid ${C.border}`, color: C.ink }}>
+                    <Building2 size={18} style={{ color: C.navy }} className="shrink-0" />
+                    <span className="flex-1">{tt('Yon sosyete oswa yon ONG? Fè yon demann kont Antrepriz')}</span>
+                    <ChevronRight size={16} style={{ color: C.muted }} />
+                  </a>
                 )}
                 {/* Endikatè etap */}
                 <div className="flex items-center gap-1.5">

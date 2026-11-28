@@ -536,6 +536,7 @@ export const WEB_DICT = {
   "Pwofesyonèl@@acct": ["Professionnel", "Professional"],
   "Antrepriz@@acct": ["Entreprise", "Business"],
   "Endepandan, komèsan": ["Indépendant, commerçant", "Self-employed, merchant"],
+  "Yon sosyete oswa yon ONG? Fè yon demann kont Antrepriz": ["Une société ou une ONG ? Faites une demande de compte Entreprise", "A company or an NGO? Request a Business account"],
   "Sosyete, ONG": ["Société, ONG", "Company, NGO"],
   "Aktivite pwofesyonèl": ["Activité professionnelle", "Professional activity"],
   "Kowòdone pwofesyonèl": ["Coordonnées professionnelles", "Business contact details"],
