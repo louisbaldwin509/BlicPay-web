@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import BusinessApp, { THEMES } from './business/BusinessApp.jsx';
 import ReceiveQR from './ReceiveQR.jsx';
 import Landing from './Landing.jsx';
+import ServicesWeb from './ServicesWeb.jsx';
 import { CATEGORY_ART } from './CategoryArt.jsx';
 import { WEB_DICT } from './i18n/webDict.js';
 
@@ -1376,7 +1377,8 @@ export default function BlicPayApp() {
       setTx(transactions.map((t) => ({
         id: t.id,
         type: t.type,
-        method: methods.find((m) => m.id === t.method)?.name || t.method,
+        // Rechaj / kat kado (Reloadly): montre non pwodwi a (egz. "Digicel Haiti", "Amazon US")
+        method: (t.method === 'rechaj' || t.method === 'kat_kado') && t.label ? t.label.replace(/^Rechaj /, '') : methods.find((m) => m.id === t.method)?.name || t.method,
         amount: t.amount,
         status: t.status === 'confirmed' ? 'konfime' : t.status === 'rejected' ? 'rejte' : 'annatant',
         date: new Date(t.createdAt).toLocaleDateString(CURRENT_LANG === 'en' ? 'en-US' : 'fr-FR'),
@@ -2802,7 +2804,7 @@ export default function BlicPayApp() {
           <BusinessApp
             token={token} user={user} lang={lang} setLang={setLang} balance={balance} apiFetch={apiFetch} flash={flash}
             notifications={notifications} unreadCount={unreadCount} showNotif={showNotifPanel} onToggleNotif={openNotifPanel}
-            onDeposit={startDeposit} onWithdraw={startWithdraw} onTransfer={() => setView('transfer')}
+            onDeposit={startDeposit} onWithdraw={startWithdraw} onTransfer={() => setView('transfer')} onServices={() => setView('services')}
             onKyc={() => { setKycStep('entwo'); setView('kyc'); }}
             onSettings={() => setView('settings')} onSupport={() => { setSupportSent(false); setView('support'); }}
             onChangePassword={() => { setPwForm({ current: '', next: '', confirm: '' }); setPwError(''); setView('changepassword'); }}
@@ -3468,7 +3470,7 @@ export default function BlicPayApp() {
             </div>
 
             {/* quick actions */}
-            <div className="mt-4 grid grid-cols-4 gap-2.5">
+            <div className="mt-4 grid grid-cols-3 gap-2.5">
               <button onClick={startDeposit} className="bp-btn rounded-xl p-3 flex flex-col items-center gap-2 text-center"
                 style={{ background: C.card, border: `1px solid ${C.border}` }}>
                 <IconTile icon={ArrowDownLeft} tone="mint" size={36} />
@@ -3491,6 +3493,11 @@ export default function BlicPayApp() {
                   <span className="text-xs font-semibold">{tr('tileReceive')}</span>
                 </button>
               )}
+              <button onClick={() => setView('services')} className="bp-btn rounded-xl p-3 flex flex-col items-center gap-2 text-center"
+                style={{ background: C.card, border: `1px solid ${C.border}` }}>
+                <IconTile icon={Smartphone} tone="amber" size={36} />
+                <span className="text-xs font-semibold">{tt('Rechaj ak kat kado')}</span>
+              </button>
             </div>
 
             {/* Epay ki deja egziste (BLIC Depo / objektif) — sèvis sa yo pa nan BLICPay ankò,
@@ -5273,6 +5280,19 @@ export default function BlicPayApp() {
           );
         })()}
 
+        {view === 'services' && (
+          <ServicesWeb
+            token={token} apiFetch={apiFetch} lang={lang} balance={balance} verified={accountVerified}
+            onBack={() => setView('dashboard')}
+            onKyc={() => { setKycStep('entwo'); setView('kyc'); }}
+            onPaid={(o) => {
+              if (o.status === 'refunded') return;
+              setBalance((b) => b - o.totalHtg);
+              setTx((t) => [{ id: 'svc-' + o.id, method: o.productName, amount: o.totalHtg, ts: Date.now(), status: o.status === 'success' ? 'konfime' : 'annatant', date: 'jodi a', type: 'retrè' }, ...t]);
+            }}
+          />
+        )}
+
         {view === 'transfer' && (
           <div className="fadein px-5 pb-10 pt-2">
             <button onClick={() => setView('dashboard')} className="flex items-center gap-1.5 text-sm mb-4" style={{ color: C.muted }}>
@@ -5714,7 +5734,7 @@ export default function BlicPayApp() {
           shell onMode={setDeskMode} onPage={(id) => { setDeskPage(id); setView('dashboard'); }}
           token={token} user={user} lang={lang} setLang={setLang} balance={balance} apiFetch={apiFetch} flash={flash}
           notifications={notifications} unreadCount={unreadCount} showNotif={showNotifPanel} onToggleNotif={openNotifPanel}
-          onDeposit={startDeposit} onWithdraw={startWithdraw} onTransfer={() => setView('transfer')}
+          onDeposit={startDeposit} onWithdraw={startWithdraw} onTransfer={() => setView('transfer')} onServices={() => setView('services')}
           onKyc={() => { setKycStep('entwo'); setView('kyc'); }}
           onSettings={() => setView('settings')} onSupport={() => { setSupportSent(false); setView('support'); }}
           onChangePassword={() => { setPwForm({ current: '', next: '', confirm: '' }); setPwError(''); setView('changepassword'); }}

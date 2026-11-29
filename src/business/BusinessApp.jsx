@@ -10,6 +10,7 @@ import {
   Search, Plus, ArrowDownLeft, ArrowUpRight, Send, QrCode, MoreHorizontal, Globe, Download, Upload,
   FileText, CheckCircle2, AlertCircle, Clock, X, ShieldCheck, Copy, Wallet, TrendingUp, TrendingDown,
   ChevronRight, Lock, RefreshCw, Users, Activity, User, BadgeCheck, KeyRound, Mail, Phone,
+  Smartphone,
 } from 'lucide-react';
 import { makeT, loc } from './i18n.js';
 
@@ -334,8 +335,8 @@ function DashboardPage({ ctx }) {
               <button onClick={onDeposit} className="relative mt-5 w-full h-11 rounded-2xl text-sm font-bold flex items-center justify-center gap-2" style={{ background: K.sky, color: K.navyDeep }}>
                 <Plus size={17} />{t('add_funds')}
               </button>
-              <div className="relative grid grid-cols-3 gap-2 mt-3">
-                {[[ArrowDownLeft, t('deposit'), onDeposit], [ArrowUpRight, t('withdraw'), onWithdraw], [Send, t('transfer'), onTransfer]].map(([Icon, label, fn]) => (
+              <div className={`relative grid ${ctx.onServices ? 'grid-cols-4' : 'grid-cols-3'} gap-2 mt-3`}>
+                {[[ArrowDownLeft, t('deposit'), onDeposit], [ArrowUpRight, t('withdraw'), onWithdraw], [Send, t('transfer'), onTransfer], ...(ctx.onServices ? [[Smartphone, { ht: 'Sèvis', fr: 'Services', en: 'Services' }[lang] || 'Services', ctx.onServices]] : [])].map(([Icon, label, fn]) => (
                   <button key={label} onClick={fn} className="rounded-2xl py-2.5 flex flex-col items-center gap-1 text-[11px] font-semibold" style={{ background: 'rgba(255,255,255,.1)' }}>
                     <Icon size={16} />{label}
                   </button>
@@ -1182,7 +1183,7 @@ function ReceiveModal({ ctx }) {
 export default function BusinessApp({
   token, user, lang, setLang, balance, apiFetch, flash,
   notifications = [], unreadCount = 0, showNotif = false, onToggleNotif,
-  onDeposit, onWithdraw, onTransfer, onKyc, onSettings, onSupport, onChangePassword, onLogout,
+  onDeposit, onWithdraw, onTransfer, onKyc, onSettings, onSupport, onChangePassword, onLogout, onServices,
   // Kont patikilye sou òdinatè: menm tablo bò lajè a, san pati antrepriz yo.
   personal = false, verified = false, kycPending = false,
   // shell: sèlman ba anwo + ray la, ak `children` kòm kontni (lòt ekran sit la sou òdinatè).
@@ -1479,7 +1480,7 @@ export default function BusinessApp({
 
 
 
-  const ctx = { personal, mode, theme, usd, verified, kycPending, t, lang, user, token, apiFetch, flash, balance, ops, months, stats, recentPeople, types, biz, profile, bizStatus, approved, bizName, loading, load, search, setSearch, setPage, setShowReceive, describe, dateFmt, timeFmt, hello, firstName, isIn, isOut, pageHeader, onDeposit, onWithdraw, onTransfer, onKyc, onSettings, onSupport, onChangePassword, onLogout };
+  const ctx = { personal, mode, theme, usd, verified, kycPending, t, lang, user, token, apiFetch, flash, balance, ops, months, stats, recentPeople, types, biz, profile, bizStatus, approved, bizName, loading, load, search, setSearch, setPage, setShowReceive, describe, dateFmt, timeFmt, hello, firstName, isIn, isOut, pageHeader, onDeposit, onWithdraw, onTransfer, onKyc, onSettings, onSupport, onChangePassword, onLogout, onServices };
 
   return (
     <div className="min-h-screen w-full" style={{ background: K.bg, color: K.ink }} onClick={() => { if (menuOpen) setMenuOpen(false); if (langOpen) setLangOpen(false); }}>
