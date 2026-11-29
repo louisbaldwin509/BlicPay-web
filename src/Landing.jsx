@@ -470,6 +470,16 @@ const D = {
   q300_5: ["Ki kote mwen jwenn kòd kat kado a?", "Où trouver le code de ma carte cadeau ?", "Where do I find my gift card code?"],
   a300_5: ["Li parèt touswit apre acha a, epi ou ka jwenn li ankò nan « Dènye acha ».", "Il s’affiche juste après l’achat, et vous le retrouvez à tout moment dans « Achats récents ».", "It shows right after purchase, and you can find it anytime under “Recent purchases”."],
   thSub: ["Rechaje Digicel ak Natcom, achte kat Amazon, eBay ak Netflix — tout dirèkteman nan kont BLICPay ou.", "Rechargez Digicel et Natcom, achetez vos cartes Amazon, eBay et Netflix — directement depuis votre compte BLICPay.", "Top up Digicel and Natcom, buy Amazon, eBay and Netflix cards — straight from your BLICPay account."],
+  taTitle: ["Rechaje nimewo pa w oswa pa yon moun ou renmen", "Rechargez votre numéro ou celui d’un proche", "Top up your number or a loved one’s"],
+  taSub: ["Antre nimewo a, operatè a detekte otomatikman, chwazi montan an — rechaj la rive touswit.", "Entrez le numéro, l’opérateur est détecté automatiquement, choisissez le montant — la recharge arrive tout de suite.", "Enter the number, the operator is detected automatically, pick the amount — the top-up lands instantly."],
+  taB1: ["Rechaj touswit, 24/24", "Recharge instantanée, 24h/24", "Instant top-up, 24/7"],
+  taB2: ["Pou nenpòt nimewo Digicel oswa Natcom", "Pour n’importe quel numéro Digicel ou Natcom", "For any Digicel or Natcom number"],
+  taNotifT: ["Rechaj resevwa", "Recharge reçue", "Top-up received"],
+  tgTitle: ["Achte sou entènèt, menm san kat bankè", "Achetez en ligne, même sans carte bancaire", "Shop online, even without a bank card"],
+  tgSub: ["Peye kat la an goud ak balans BLICPay ou, epi itilize kòd la sou Amazon, eBay oswa Netflix.", "Payez la carte en gourdes avec votre solde BLICPay, puis utilisez le code sur Amazon, eBay ou Netflix.", "Pay for the card in gourdes from your BLICPay balance, then use the code on Amazon, eBay or Netflix."],
+  tgB1: ["Kòd la rive touswit nan app la", "Le code arrive tout de suite dans l’app", "The code arrives instantly in the app"],
+  tgB2: ["Kopye kòd la an yon sèl klik", "Copiez le code en un clic", "Copy the code in one tap"],
+  tgB3: ["Kat ameriken an dola (USD)", "Cartes américaines en dollars (USD)", "US cards in dollars (USD)"],
   navHome: ['Akèy', 'Accueil', 'Home'],
   navSecurity: ['Sekirite', 'Sécurité', 'Security'],
   navHelp: ['Èd', 'Aide', 'Help'],
@@ -2779,24 +2789,87 @@ export default function Landing({ onStart: onStartApp, lang, setLang }) {
   // ---------- PAJ RECHAJ & KAT KADO ----------
   const topupHero = (
     <DarkHero crumb={t('navTopup')} badge={t('tuEyebrow')} BadgeIcon={Smartphone} titleA={t('thTitleA')} titleB={t('thTitleB')} sub={t('thSub')}>
-      <div className="relative mx-auto lg:mr-0 max-w-[420px] rounded-[28px] p-6" style={glass}>
-        <p className="text-[12px] font-bold uppercase tracking-wider" style={{ color: C.cyan }}>{t('thOps')}</p>
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          {[['digicel', 'Digicel'], ['natcom', 'Natcom']].map(([k, n]) => (
-            <div key={k} className="rounded-2xl bg-white p-4 flex items-center gap-3"><span className="w-11 h-11 flex items-center justify-center"><img src={`/brands/${k}.png`} alt="" className="max-h-11 w-auto" /></span><span className="font-bold text-[15px]" style={{ color: C.ink }}>{n}</span></div>
-          ))}
+      <div className="relative mx-auto lg:mr-0 max-w-[440px]">
+        <div className="relative rounded-[30px] overflow-hidden" style={{ background: '#B9C0C6', boxShadow: '0 40px 80px -30px rgba(0,0,0,.7)' }}>
+          <img src="/topup/hero.jpg" alt="" className="block w-full h-auto" />
+          {/* ekran BLICPay sou telefòn li an */}
+          <div className="absolute overflow-hidden flex flex-col items-center justify-center text-center" style={{ left: '13.9%', top: '30.6%', width: '15.6%', height: '22.8%', borderRadius: '9%/5%', transform: 'rotate(-2.4deg)', background: 'linear-gradient(170deg, #0A1F45, #143A73 60%, #0891B2)' }}>
+            <span className="rounded-full flex items-center justify-center" style={{ width: '42%', aspectRatio: '1', background: 'rgba(16,185,129,.95)' }}><Check size={18} color="#fff" strokeWidth={3.5} /></span>
+            <span className="mt-[8%] font-extrabold text-white leading-none" style={{ ...display, fontSize: 'clamp(9px, 1.05vw, 13px)' }}>+500 HTG</span>
+            <span className="mt-[5%] text-white/70 leading-none" style={{ fontSize: 'clamp(6px, .6vw, 8px)' }}>Digicel</span>
+          </div>
         </div>
-        <p className="mt-6 text-[12px] font-bold uppercase tracking-wider" style={{ color: C.cyan }}>{t('thGifts')}</p>
-        <div className="mt-3 grid grid-cols-3 gap-3">
-          {['amazon', 'ebay', 'netflix'].map((k) => (
-            <div key={k} className="rounded-2xl bg-white h-[64px] flex items-center justify-center px-3"><img src={`/brands/${k}.png`} alt={k} className="max-h-6 w-auto" /></div>
-          ))}
+        {/* notifikasyon an */}
+        <div className="lp2-bob absolute z-10 -left-4 sm:-left-14 bottom-8 w-[250px] rounded-[20px] bg-white p-3.5 flex items-center gap-3" style={{ boxShadow: '0 30px 60px -24px rgba(0,0,0,.55)' }}>
+          <span className="w-11 h-11 rounded-xl bg-white flex items-center justify-center shrink-0" style={{ border: `1px solid ${C.border}` }}><img src="/brands/digicel.png" alt="" className="h-7 w-auto" /></span>
+          <div className="min-w-0"><p className="text-[13px] font-bold" style={{ color: C.ink }}>{t('tuPhDone')}</p><p className="text-[12px]" style={{ color: C.muted }}>500 HTG · +509 3712 3456</p></div>
         </div>
-        <div className="mt-6 rounded-2xl px-4 py-3 flex items-center gap-3 text-white" style={{ background: 'rgba(255,255,255,.08)' }}>
-          <Wallet size={18} color={C.cyan} /><span className="text-[13.5px]">{t('thPay')}</span>
+        <div className="lp2-bob absolute z-10 -right-3 sm:-right-8 top-8 rounded-2xl bg-white px-3 py-2.5 flex items-center gap-2" style={{ boxShadow: '0 24px 50px -24px rgba(0,0,0,.5)', animationDelay: '1.2s' }}>
+          <img src="/brands/natcom.png" alt="" className="h-7 w-7 rounded-full" /><img src="/brands/digicel.png" alt="" className="h-6 w-auto" />
         </div>
       </div>
     </DarkHero>
+  );
+
+  const topupAir = (
+    <section className="py-20 lg:py-28 bg-white">
+      <div className="max-w-6xl mx-auto px-5 grid lg:grid-cols-2 gap-14 items-center">
+        <Reveal className="relative order-2 lg:order-1">
+          <div className="relative rounded-[30px] overflow-hidden" style={{ background: 'linear-gradient(180deg, #EAF6FA, #F5F8FC)' }}>
+            <img src="/topup/friends.jpg" alt="" loading="lazy" className="block w-full h-auto mix-blend-multiply" />
+          </div>
+          <div className="lp2-bob absolute z-10 -top-5 right-4 sm:right-8 rounded-2xl bg-white px-3.5 py-3 flex items-center gap-3" style={{ boxShadow: '0 24px 50px -22px rgba(11,27,51,.45)', border: `1px solid ${C.border}` }}>
+            <img src="/brands/natcom.png" alt="" className="h-9 w-9 rounded-full" />
+            <div><p className="text-[12.5px] font-bold" style={{ color: C.ink }}>{t('taNotifT')}</p><p className="text-[11.5px]" style={{ color: '#0E9F6E' }}>+250 HTG · Natcom</p></div>
+          </div>
+        </Reveal>
+        <Reveal delay={120} className="order-1 lg:order-2">
+          <Eyebrow k="tuAirT" /><H2 k="taTitle" />
+          <p className="mt-4 text-lg leading-relaxed" style={{ color: C.muted }}>{t('taSub')}</p>
+          <div className="mt-6 flex items-center gap-3">
+            <span className="h-12 px-4 rounded-2xl bg-white flex items-center gap-2.5" style={{ border: `1px solid ${C.border}` }}><img src="/brands/digicel.png" alt="" className="h-7 w-auto" /><b style={{ color: C.ink }}>Digicel</b></span>
+            <span className="h-12 px-4 rounded-2xl bg-white flex items-center gap-2.5" style={{ border: `1px solid ${C.border}` }}><img src="/brands/natcom.png" alt="" className="h-7 w-7 rounded-full" /><b style={{ color: C.ink }}>Natcom</b></span>
+          </div>
+          <div className="mt-6 flex flex-wrap gap-2">
+            {['100', '250', '500', '1 000', '2 500'].map((v, n) => <span key={v} className="px-4 py-2 rounded-full text-sm font-bold" style={n === 2 ? { background: C.navy, color: '#fff' } : { background: '#EEF3FA', color: C.navy }}>{v} HTG</span>)}
+          </div>
+          <ul className="mt-7 space-y-2.5">
+            {[[Zap, 'taB1'], [Users, 'taB2'], [Eye, 'tuB2']].map(([Icon, k]) => (
+              <li key={k} className="flex items-center gap-3 text-[15px]" style={{ color: C.ink }}><span className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: '#EAF6FA' }}><Icon size={16} color={C.sky} /></span>{t(k)}</li>
+            ))}
+          </ul>
+        </Reveal>
+      </div>
+    </section>
+  );
+
+  const topupGift = (
+    <section className="py-20 lg:py-28" style={{ background: C.bg }}>
+      <div className="max-w-6xl mx-auto px-5 grid lg:grid-cols-2 gap-14 items-center">
+        <Reveal>
+          <Eyebrow k="tuGiftT" /><H2 k="tgTitle" />
+          <p className="mt-4 text-lg leading-relaxed" style={{ color: C.muted }}>{t('tgSub')}</p>
+          <div className="mt-6 flex items-center gap-3 flex-wrap">
+            {['amazon', 'ebay', 'netflix'].map((k) => <span key={k} className="h-12 px-4 rounded-2xl bg-white flex items-center" style={{ border: `1px solid ${C.border}` }}><img src={`/brands/${k}.png`} alt={k} className="h-6 w-auto" /></span>)}
+          </div>
+          <ul className="mt-7 space-y-2.5">
+            {[[Zap, 'tgB1'], [Copy, 'tgB2'], [Globe, 'tgB3']].map(([Icon, k]) => (
+              <li key={k} className="flex items-center gap-3 text-[15px]" style={{ color: C.ink }}><span className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: '#EAF6FA' }}><Icon size={16} color={C.sky} /></span>{t(k)}</li>
+            ))}
+          </ul>
+        </Reveal>
+        <Reveal delay={120} className="relative">
+          <img src="/topup/laptop.jpg" alt="" loading="lazy" className="block w-full max-w-[560px] mx-auto h-auto mix-blend-multiply" />
+          <div className="lp2-bob absolute z-10 left-0 sm:left-4 bottom-[12%] w-[240px] rounded-[20px] bg-white p-3.5" style={{ boxShadow: '0 30px 60px -26px rgba(11,27,51,.45)', border: `1px solid ${C.border}` }}>
+            <div className="flex items-center gap-2.5"><span className="h-8 px-2 rounded-lg flex items-center" style={{ border: `1px solid ${C.border}` }}><img src="/brands/amazon.png" alt="" className="h-4 w-auto" /></span><div><p className="text-[12.5px] font-bold" style={{ color: C.ink }}>Amazon US · $25</p><p className="text-[10.5px]" style={{ color: '#0E9F6E' }}>{t('tuGiftReady')}</p></div></div>
+            <div className="mt-3 rounded-xl px-3 py-2 flex items-center justify-between" style={{ background: '#F1F5F9' }}><span className="text-[12.5px] font-extrabold tracking-[0.14em]" style={{ ...display, color: C.ink }}>X7KQ-••••-29TB</span><Copy size={13} color={C.navy} /></div>
+          </div>
+          <div className="lp2-bob absolute z-10 right-0 sm:right-6 top-[10%] rounded-2xl bg-white px-3.5 py-2.5 flex items-center gap-2.5" style={{ boxShadow: '0 24px 50px -24px rgba(11,27,51,.45)', border: `1px solid ${C.border}`, animationDelay: '1s' }}>
+            <img src="/brands/netflix.png" alt="" className="h-4 w-auto" /><span className="text-[12px] font-bold" style={{ color: C.ink }}>{t('tuNetflix')}</span>
+          </div>
+        </Reveal>
+      </div>
+    </section>
   );
 
   const topupSteps = (
@@ -2820,7 +2893,7 @@ export default function Landing({ onStart: onStartApp, lang, setLang }) {
   );
 
   const PAGE_CONTENT = {
-    topup: <>{topupHero}{topupBlock(false)}{topupSteps}<QaSec base={300} n={5} eyebrow="faqTitle" title="tqTitle" />{ctaSec}</>,
+    topup: <>{topupHero}{topupAir}{topupGift}{topupSteps}<QaSec base={300} n={5} eyebrow="faqTitle" title="tqTitle" />{ctaSec}</>,
     bizapply: <BizApplyForm t={t} lang={lang} nav={nav} />,
     home: <>{heroSec}{statsBand}{servicesSec}{topupBlock(true)}{howSec}{plansTeaser}{cardTeaser}{securityTeaser}{bizTeaser}{ctaSec}</>,
     plans: <><PageHero title={t('phPlansT')} sub={t('phPlansS')} eyebrow={t('navPlans')} />{plansSec}{ctaSec}</>,
