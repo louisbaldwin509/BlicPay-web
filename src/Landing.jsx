@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import {
   ArrowRight, ArrowLeftRight, BadgeCheck, Building2, Check, ChevronDown, CreditCard, Globe, Lock, Menu, KeyRound, Mail, AlertTriangle, MessageCircle, Target, Heart, Rocket, BookOpen,
   Phone, QrCode, ShieldCheck, Smartphone, Sparkles, Wallet, X, Fingerprint, Zap, ScanLine, Store,
-  Briefcase, UserRound, ChevronRight, ArrowDownLeft, ArrowUpRight, Bell, Home, Clock, Banknote, LayoutGrid, Plus, Eye, Settings, Search, BarChart3, List, ChevronLeft, UtensilsCrossed, Wrench, Bus, Users, FileText, Download } from 'lucide-react';
+  Briefcase, UserRound, ChevronRight, ArrowDownLeft, ArrowUpRight, Bell, Home, Clock, Banknote, LayoutGrid, Plus, Eye, Settings, Search, BarChart3, List, ChevronLeft, Copy, RefreshCw, UtensilsCrossed, Wrench, Bus, Users, FileText, Download } from 'lucide-react';
 // Paj sit la ak adrès yo
 const PAGE_PATH = { home: '/', plans: '/comptes', card: '/carte', business: '/entreprises', bizapply: '/entreprises/demande', security: '/securite', help: '/aide', about: '/a-propos', terms: '/conditions', privacy: '/confidentialite' };
 const API_BASE = 'https://api.blicpayht.com';
@@ -427,6 +427,26 @@ const D = {
   baErrFree: ["Tanpri sèvi ak yon imèl pwofesyonèl (pa Gmail, Yahoo, Hotmail…).", "Veuillez utiliser un e-mail professionnel (pas Gmail, Yahoo, Hotmail…).", "Please use a work email (not Gmail, Yahoo, Hotmail…)."],
   baErrConsent: ["Tanpri aksepte pou nou kontakte w.", "Veuillez accepter d’être contacté(e).", "Please agree to be contacted."],
   baErrServer: ["Gen yon erè. Eseye ankò.", "Une erreur est survenue. Réessayez.", "Something went wrong. Please try again."],
+  anNew: ["Nouvo", "Nouveau", "New"],
+  anText: ["Rechaje Digicel ak Natcom, achte kat Amazon, eBay ak Netflix ak balans BLICPay ou.", "Rechargez Digicel et Natcom, achetez vos cartes Amazon, eBay et Netflix avec votre solde BLICPay.", "Top up Digicel and Natcom, buy Amazon, eBay and Netflix cards with your BLICPay balance."],
+  anCta: ["Dekouvri", "Découvrir", "Discover"],
+  tuBadge: ["Nouvo sèvis", "Nouveaux services", "New services"],
+  tuTitle: ["Rechaje yon telefòn. Ofri yon kat kado. An kèk segonn.", "Rechargez un téléphone. Offrez une carte cadeau. En quelques secondes.", "Top up a phone. Send a gift card. In seconds."],
+  tuSub: ["Peye ak balans BLICPay ou — pa bezwen kat bankè.", "Payez avec votre solde BLICPay — pas besoin de carte bancaire.", "Pay with your BLICPay balance — no bank card needed."],
+  tuAirT: ["Rechaj telefòn", "Recharge téléphone", "Phone top-up"],
+  tuAirD: ["Rechaje nimewo pa w oswa pa yon fanmi, touswit.", "Rechargez votre numéro ou celui d’un proche, instantanément.", "Top up your number or a loved one’s, instantly."],
+  tuGiftT: ["Kat kado", "Cartes cadeaux", "Gift cards"],
+  tuGiftD: ["Achte sou Amazon ak eBay, peye Netflix. Kòd la rive touswit nan app la.", "Achetez sur Amazon et eBay, payez Netflix. Le code arrive tout de suite dans l’app.", "Shop on Amazon and eBay, pay for Netflix. The code arrives instantly in the app."],
+  tuB1: ["Peman sekirize ak kòd PIN ou", "Paiement sécurisé par votre code PIN", "Secured with your PIN"],
+  tuB2: ["Frè yo afiche anvan ou konfime", "Frais affichés avant de confirmer", "Fees shown before you confirm"],
+  tuB3: ["Ranbousman otomatik si operasyon an echwe", "Remboursement automatique en cas d’échec", "Automatic refund if it fails"],
+  tuCta: ["Kreye kont mwen gratis", "Créer mon compte gratuit", "Create my free account"],
+  tuPhDone: ["Rechaj voye!", "Recharge envoyée !", "Top-up sent!"],
+  tuPhRec: ["Sou telefòn nan", "Crédité", "Credited"],
+  tuPhFee: ["Frè", "Frais", "Fee"],
+  tuPhOk: ["Fini", "Terminer", "Done"],
+  tuGiftReady: ["Kat ou pare ✓", "Votre carte est prête ✓", "Your card is ready ✓"],
+  tuNetflix: ["Netflix peye ✓", "Netflix payé ✓", "Netflix paid ✓"],
   navHome: ['Akèy', 'Accueil', 'Home'],
   navSecurity: ['Sekirite', 'Sécurité', 'Security'],
   navHelp: ['Èd', 'Aide', 'Help'],
@@ -1206,6 +1226,24 @@ function BizApplyForm({ t, lang, nav }) {
         </div>
       </div>
     </section>
+  );
+}
+
+// Bandwòl anons anlè sit la (nouvo sèvis: rechaj + kat kado). Vizitè a ka fèmen l.
+function AnnounceBar({ t, onGo }) {
+  const KEY = 'blicpay_annonce_svc1';
+  const [hidden, setHidden] = useState(() => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } });
+  if (hidden) return null;
+  const close = () => { setHidden(true); try { localStorage.setItem(KEY, '1'); } catch { /* pa grav */ } };
+  return (
+    <div className="relative text-white text-[13px] sm:text-sm" style={{ background: 'linear-gradient(90deg, #0A1F45, #143A73 45%, #0891B2)' }}>
+      <div className="max-w-6xl mx-auto px-10 py-2.5 flex items-center justify-center gap-x-3 gap-y-1 flex-wrap text-center">
+        <span className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider" style={{ background: 'rgba(255,255,255,.16)' }}>{t('anNew')}</span>
+        <span className="font-medium">{t('anText')}</span>
+        <button onClick={onGo} className="font-bold underline underline-offset-4 decoration-white/50 hover:decoration-white inline-flex items-center gap-1">{t('anCta')}<ArrowRight size={14} /></button>
+      </div>
+      <button onClick={close} aria-label="Fermer" className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center hover:bg-white/15"><X size={15} /></button>
+    </div>
   );
 }
 
@@ -2669,9 +2707,76 @@ export default function Landing({ onStart: onStartApp, lang, setLang }) {
     </Reveal>
   );
 
+
+  // ---------- Rechaj + kat kado (akèy) ----------
+  const goTopup = () => {
+    if (page !== 'home') nav('home');
+    setTimeout(() => document.getElementById('recharges')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), page === 'home' ? 0 : 120);
+  };
+  const Logo = ({ k, round, h = 30 }) => (
+    <span className="inline-flex items-center justify-center bg-white overflow-hidden" style={{ height: h + 14, minWidth: h + 14, padding: round ? 0 : '6px 10px', borderRadius: round ? 999 : 12, border: round ? 0 : `1px solid ${C.border}` }}>
+      <img src={`/brands/${k}.png`} alt={k} style={{ height: round ? h + 14 : h, width: 'auto' }} />
+    </span>
+  );
+  const topupSec = (
+    <section id="recharges" className="py-20 lg:py-28 scroll-mt-20" style={{ background: C.bg }}>
+      <div className="max-w-6xl mx-auto px-5 grid lg:grid-cols-[1.1fr_1fr] gap-14 items-center">
+        <Reveal>
+          <span className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[12px] font-extrabold uppercase tracking-wider" style={{ background: 'rgba(8,145,178,.1)', color: C.sky }}><Sparkles size={13} />{t('tuBadge')}</span>
+          <h2 className="mt-4 text-3xl sm:text-[42px] leading-[1.1] tracking-tight" style={{ ...display, fontWeight: 800, color: C.ink }}>{t('tuTitle')}</h2>
+          <p className="mt-4 text-lg leading-relaxed" style={{ color: C.muted }}>{t('tuSub')}</p>
+          <div className="mt-8 grid sm:grid-cols-2 gap-4">
+            <div className="lp2-card rounded-[22px] bg-white p-5 border" style={{ borderColor: C.border }}>
+              <div className="flex items-center gap-2"><Logo k="digicel" h={28} /><Logo k="natcom" round h={28} /></div>
+              <p className="mt-4 text-[17px]" style={{ ...display, fontWeight: 800, color: C.ink }}>{t('tuAirT')}</p>
+              <p className="mt-1 text-[14px] leading-relaxed" style={{ color: C.muted }}>{t('tuAirD')}</p>
+            </div>
+            <div className="lp2-card rounded-[22px] bg-white p-5 border" style={{ borderColor: C.border }}>
+              <div className="flex items-center gap-2 flex-wrap"><Logo k="amazon" h={18} /><Logo k="ebay" h={18} /><Logo k="netflix" h={16} /></div>
+              <p className="mt-4 text-[17px]" style={{ ...display, fontWeight: 800, color: C.ink }}>{t('tuGiftT')}</p>
+              <p className="mt-1 text-[14px] leading-relaxed" style={{ color: C.muted }}>{t('tuGiftD')}</p>
+            </div>
+          </div>
+          <ul className="mt-7 space-y-2.5">
+            {[[Lock, 'tuB1'], [Eye, 'tuB2'], [RefreshCw, 'tuB3']].map(([Icon, k]) => (
+              <li key={k} className="flex items-center gap-3 text-[15px]" style={{ color: C.ink }}><span className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: '#EAF6FA' }}><Icon size={16} color={C.sky} /></span>{t(k)}</li>
+            ))}
+          </ul>
+          <button onClick={() => onStart('register')} className="lp2-btn mt-8 h-12 px-7 rounded-full font-bold text-white inline-flex items-center gap-2" style={{ background: `linear-gradient(135deg, ${C.navy}, ${C.navyDeep})`, boxShadow: '0 14px 30px -14px rgba(10,31,69,.6)' }}>{t('tuCta')}<ArrowRight size={18} /></button>
+        </Reveal>
+        <Reveal delay={150} className="relative flex justify-center">
+          <div className="relative">
+            <IPhoneFrame w={290} screenBg="#F2F4F8">
+              <div className="absolute inset-0 pt-[60px] px-4 flex flex-col items-center text-center">
+                <span className="mt-8 w-[86px] h-[86px] rounded-[24px] bg-white flex items-center justify-center" style={{ boxShadow: '0 12px 30px -14px rgba(11,27,51,.35)' }}><img src="/brands/digicel.png" alt="" className="h-[52px] w-auto" /></span>
+                <p className="mt-6 text-[22px] leading-tight" style={{ ...display, fontWeight: 800, color: C.ink }}>{t('tuPhDone')}</p>
+                <p className="mt-2 text-[13px]" style={{ color: C.muted }}>500 HTG · +509 3712 3456</p>
+                <div className="mt-6 w-full rounded-2xl bg-white p-4 text-left space-y-2 text-[12.5px]" style={{ border: `1px solid ${C.border}` }}>
+                  <div className="flex justify-between"><span style={{ color: C.muted }}>{t('tuPhRec')}</span><b>500 HTG</b></div>
+                  <div className="flex justify-between"><span style={{ color: C.muted }}>{t('tuPhFee')}</span><b>30 HTG</b></div>
+                  <div className="h-px" style={{ background: C.border }} />
+                  <div className="flex justify-between text-[14px]"><span style={{ color: C.muted }}>Total</span><b style={display}>530 HTG</b></div>
+                </div>
+                <div className="mt-auto mb-7 w-full h-11 rounded-2xl flex items-center justify-center text-white text-[13.5px] font-bold" style={{ background: `linear-gradient(135deg, ${C.navyDeep}, ${C.navy})` }}>{t('tuPhOk')}</div>
+              </div>
+            </IPhoneFrame>
+            {/* kat kado k ap flote */}
+            <div className="lp2-bob absolute z-30 -left-16 sm:-left-36 -top-[4%] w-[240px] rounded-[20px] bg-white p-3.5 hidden sm:block" style={{ boxShadow: '0 30px 60px -26px rgba(11,27,51,.45)', border: `1px solid ${C.border}` }}>
+              <div className="flex items-center gap-2.5"><Logo k="amazon" h={14} /><div><p className="text-[12.5px] font-bold" style={{ color: C.ink }}>Amazon US · $25</p><p className="text-[10.5px]" style={{ color: '#0E9F6E' }}>{t('tuGiftReady')}</p></div></div>
+              <div className="mt-3 rounded-xl px-3 py-2 flex items-center justify-between" style={{ background: '#F1F5F9' }}><span className="text-[12.5px] font-extrabold tracking-[0.14em]" style={{ ...display, color: C.ink }}>X7KQ-••••-29TB</span><Copy size={13} color={C.navy} /></div>
+            </div>
+            <div className="lp2-bob absolute z-30 -right-6 sm:-right-16 bottom-[16%] rounded-2xl bg-white px-3.5 py-2.5 flex items-center gap-2.5 hidden sm:flex" style={{ boxShadow: '0 24px 50px -24px rgba(11,27,51,.45)', border: `1px solid ${C.border}`, animationDelay: '1s' }}>
+              <Logo k="netflix" h={12} /><span className="text-[12px] font-bold" style={{ color: C.ink }}>{t('tuNetflix')}</span>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+
   const PAGE_CONTENT = {
     bizapply: <BizApplyForm t={t} lang={lang} nav={nav} />,
-    home: <>{heroSec}{statsBand}{servicesSec}{howSec}{plansTeaser}{cardTeaser}{securityTeaser}{bizTeaser}{ctaSec}</>,
+    home: <>{heroSec}{statsBand}{servicesSec}{topupSec}{howSec}{plansTeaser}{cardTeaser}{securityTeaser}{bizTeaser}{ctaSec}</>,
     plans: <><PageHero title={t('phPlansT')} sub={t('phPlansS')} eyebrow={t('navPlans')} />{plansSec}{ctaSec}</>,
     card: <>{cardSec}{whereSec}{cardHow}<QaSec base={200} n={5} eyebrow="faqTitle" title="cqTitle" />{ctaSec}</>,
     business: <>{bizHero}{bizTrust}{bizWho}{bizPayFlow}{bizFeatures}{bizSteps}{plansSec}{bizFaq}{bizCta}</>,
@@ -2727,6 +2832,7 @@ export default function Landing({ onStart: onStartApp, lang, setLang }) {
         .lp2-grid { background-image: radial-gradient(rgba(20,58,115,.08) 1px, transparent 1px); background-size: 22px 22px; }
       `}</style>
 
+      <AnnounceBar t={t} onGo={goTopup} />
       {/* NAV */}
       <header className="sticky top-0 z-40 border-b" style={{ background: 'rgba(255,255,255,.9)', backdropFilter: 'blur(12px)', borderColor: C.border }}>
         <div className="relative max-w-6xl mx-auto px-4 sm:px-5 h-16 flex items-center gap-3 sm:gap-6">
