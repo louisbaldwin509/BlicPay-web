@@ -2599,7 +2599,9 @@ export default function Landing({ onStart: onStartApp, lang, setLang }) {
   // ---------- ÈD ----------
   const helpHero = (
     <DarkHero crumb={t('navHelp')} badge={t('hhBadge')} BadgeIcon={MessageCircle} titleA={t('hhTitleA')} titleB={t('hhTitleB')} sub={t('phHelpS')}>
-      <div className="relative mx-auto lg:mr-0 max-w-[400px] rounded-[28px] overflow-hidden" style={{ ...glass, background: '#0B141A' }}>
+      <div className="relative mx-auto lg:mr-0 max-w-[400px] pt-24 sm:pt-28">
+      <img src="/aide/bulles.webp" alt="" className="lp2-bob absolute z-10 -right-3 sm:-right-16 top-0 w-[140px] sm:w-[185px] h-auto pointer-events-none" style={{ filter: 'drop-shadow(0 30px 40px rgba(0,0,0,.45))' }} />
+      <div className="relative rounded-[28px] overflow-hidden" style={{ ...glass, background: '#0B141A' }}>
         <div className="flex items-center gap-3 px-5 py-4" style={{ background: '#1F2C33' }}>
           <img src="/brand/logo-symbol.png" alt="" className="w-10 h-10 rounded-full bg-white object-contain p-1" />
           <div><p className="text-[14.5px] font-bold text-white">BLICPay Support</p><p className="text-[11.5px]" style={{ color: '#8FA3AD' }}>WhatsApp · +1 307 346 0474</p></div>
@@ -2609,6 +2611,7 @@ export default function Landing({ onStart: onStartApp, lang, setLang }) {
           <div className="ml-auto max-w-[85%] rounded-2xl rounded-tr-md px-3.5 py-2.5 text-white" style={{ background: '#005C4B' }}>{t('hhM2')}<span className="block text-right text-[10px] mt-1" style={{ color: '#9FD8CB' }}>10:03 ✓✓</span></div>
           <div className="max-w-[80%] rounded-2xl rounded-tl-md px-3.5 py-2.5 text-white" style={{ background: '#1F2C33' }}>{t('hhM3')} 🙏<span className="block text-right text-[10px] mt-1" style={{ color: '#8FA3AD' }}>10:05</span></div>
         </div>
+      </div>
       </div>
     </DarkHero>
   );
