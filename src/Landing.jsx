@@ -3073,14 +3073,14 @@ export default function Landing({ onStart: onStartApp, lang, setLang }) {
       `}</style>
 
       {/* NAV */}
-      <header className="sticky top-0 z-40 border-b" style={{ background: 'rgba(255,255,255,.9)', backdropFilter: 'blur(12px)', borderColor: C.border }}>
+      <header className="sticky top-0 z-40 border-b" style={{ background: 'rgba(255,255,255,.9)', backdropFilter: 'blur(12px)', borderColor: C.border, fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif" }}>
         <div className="relative max-w-6xl mx-auto px-4 sm:px-5 h-16 flex items-center gap-3 sm:gap-6">
           <a href="/" className="flex items-center gap-2 shrink-0" onClick={(e) => { e.preventDefault(); nav('home'); }}>
             <img src="/brand/logo-full.png" alt="BLICPay" className="h-[34px] sm:h-[42px] w-auto" />
           </a>
-          <nav className="hidden xl:flex absolute left-[47%] -translate-x-1/2 items-center gap-[18px] 2xl:gap-6 text-[14px] 2xl:text-[14.5px] font-medium" style={{ color: C.muted }}>
+          <nav className="hidden xl:flex absolute left-[47%] -translate-x-1/2 items-center gap-[18px] 2xl:gap-6 text-[14px] 2xl:text-[14.5px] font-semibold tracking-[-0.005em]" style={{ color: C.muted }}>
             {NAV.map(([id, k]) => (
-              <a key={id} href={PAGE_PATH[id]} onClick={(e) => { e.preventDefault(); nav(id); }} className="relative py-5 hover:text-[#0B1B33] transition-colors" style={page === id ? { color: C.ink, fontWeight: 700 } : undefined}>
+              <a key={id} href={PAGE_PATH[id]} onClick={(e) => { e.preventDefault(); nav(id); }} className="relative py-5 hover:text-[#0B1B33] transition-colors" style={page === id ? { color: C.ink, fontWeight: 800 } : undefined}>
                 {t(k)}
                 {page === id && <span className="absolute left-0 right-0 -bottom-px h-[2.5px] rounded-full" style={{ background: C.cyan }} />}
               </a>
