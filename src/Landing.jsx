@@ -480,6 +480,34 @@ const D = {
   tgB1: ["Kòd la rive touswit nan app la", "Le code arrive tout de suite dans l’app", "The code arrives instantly in the app"],
   tgB2: ["Kopye kòd la an yon sèl klik", "Copiez le code en un clic", "Copy the code in one tap"],
   tgB3: ["Kat ameriken an dola (USD)", "Cartes américaines en dollars (USD)", "US cards in dollars (USD)"],
+  phBadge: ["Kont BLICPay", "Comptes BLICPay", "BLICPay accounts"],
+  phTitleA: ["Yon kont pou", "Un compte pour", "An account for"],
+  phTitleB: ["chak bezwen.", "chaque besoin.", "every need."],
+  phCtaFree: ["Louvri kont gratis mwen", "Ouvrir mon compte gratuit", "Open my free account"],
+  phCtaCompare: ["Konpare kont yo", "Comparer les comptes", "Compare accounts"],
+  phT1: ["Pa gen abònman", "Sans abonnement", "No subscription"],
+  phT2: ["Pa gen frè kache", "Sans frais cachés", "No hidden fees"],
+  phT3: ["Ouvè an 2 minit", "Ouvert en 2 minutes", "Open in 2 minutes"],
+  phHot: ["Pi popilè", "Le plus choisi", "Most popular"],
+  phFree: ["gratis pou tout tan", "gratuit pour toujours", "free forever"],
+  phOnce: ["yon sèl fwa", "une seule fois", "one time"],
+  phF1: ["Transfè gratis e imedyat", "Transferts gratuits et instantanés", "Free, instant transfers"],
+  phF2: ["Rechaj, kat kado, peman QR", "Recharges, cartes cadeaux, QR", "Top-ups, gift cards, QR"],
+  phF3: ["Kliyan peye w ak QR", "Vos clients paient par QR", "Customers pay you by QR"],
+  phF4: ["Badj « Pro verifye »", "Badge « Pro vérifié »", "“Verified Pro” badge"],
+  phF5: ["Plafon ki pi wo yo", "Plafonds les plus élevés", "Highest limits"],
+  phF6: ["Non sosyete a ki parèt", "Nom de la société affiché", "Company name displayed"],
+  pqTitle: ["Kesyon sou kont yo", "Questions sur les comptes", "Account questions"],
+  q400_1: ["Èske kont pèsonèl la gratis toutbon?", "Le compte personnel est-il vraiment gratuit ?", "Is the personal account really free?"],
+  a400_1: ["Wi. Ouvèti a gratis epi pa gen abònman chak mwa. Transfè ant kliyan BLICPay yo gratis tou.", "Oui. L’ouverture est gratuite et il n’y a aucun abonnement mensuel. Les transferts entre clients BLICPay sont aussi gratuits.", "Yes. Opening is free and there’s no monthly subscription. Transfers between BLICPay users are free too."],
+  q400_2: ["Èske frè ouvèti Pwo ak Antrepriz la peye chak mwa?", "Les frais d’ouverture Pro et Entreprise sont-ils mensuels ?", "Are Pro and Business opening fees monthly?"],
+  a400_2: ["Non. Ou peye yo yon sèl fwa: 100 $ US pou Pwo, 500 $ US pou Antrepriz.", "Non. Ils sont payés une seule fois : 100 $ US pour Pro, 500 $ US pour Entreprise.", "No. They’re paid once: US$100 for Pro, US$500 for Business."],
+  q400_3: ["Kijan pou m peye frè ouvèti a?", "Comment payer les frais d’ouverture ?", "How do I pay the opening fee?"],
+  a400_3: ["An goud, nan to BRH jou a — ak balans ou, MonCash oswa NatCash.", "En gourdes, au taux BRH du jour — par votre solde, MonCash ou NatCash.", "In gourdes at the daily BRH rate — from your balance, MonCash or NatCash."],
+  q400_4: ["Ki dokiman mwen bezwen?", "Quels documents dois-je fournir ?", "Which documents do I need?"],
+  a400_4: ["Pèsonèl: yon pyès idantite ak yon selfi. Pwo: NIF, prèv adrès, relve ak prèv aktivite. Antrepriz: dokiman legal sosyete a ak benefisyè efektif yo.", "Personnel : une pièce d’identité et un selfie. Pro : NIF, justificatif d’adresse, relevé et preuve d’activité. Entreprise : documents légaux de la société et bénéficiaires effectifs.", "Personal: an ID and a selfie. Pro: NIF, proof of address, statement and proof of activity. Business: company legal documents and beneficial owners."],
+  q400_5: ["Kijan pou m louvri yon kont Antrepriz?", "Comment ouvrir un compte Entreprise ?", "How do I open a Business account?"],
+  a400_5: ["Ranpli fòmilè demann lan sou paj Antrepriz la ak yon imèl pwofesyonèl. Yon konseye BLICPay ap kontakte w.", "Remplissez le formulaire de demande sur la page Entreprises avec votre e-mail professionnel. Un conseiller BLICPay vous contactera.", "Fill in the request form on the Business page with your work email. A BLICPay advisor will contact you."],
   navHome: ['Akèy', 'Accueil', 'Home'],
   navSecurity: ['Sekirite', 'Sécurité', 'Security'],
   navHelp: ['Èd', 'Aide', 'Help'],
@@ -2892,11 +2920,83 @@ export default function Landing({ onStart: onStartApp, lang, setLang }) {
     </section>
   );
 
+
+  // ---------- PAJ KONT (antèt pwo) ----------
+  const plansHero = (
+    <section className="relative overflow-hidden" style={{ background: `radial-gradient(900px 520px at 85% -10%, rgba(34,211,238,.18), transparent 60%), radial-gradient(700px 500px at 0% 110%, rgba(255,200,90,.10), transparent 60%), linear-gradient(165deg, ${C.night} 0%, ${C.navyDeep} 60%, #0E2E66 100%)`, color: '#fff' }}>
+      <div className="absolute inset-0 lp2-grid opacity-50" style={{ filter: 'invert(1)', maskImage: 'linear-gradient(180deg, #000 20%, transparent 85%)' }} />
+      <div className="relative max-w-6xl mx-auto px-5 pt-12 pb-20 lg:pt-16 lg:pb-24 grid lg:grid-cols-[1fr_1.05fr] gap-12 items-center">
+        <Reveal>
+          <div className="flex items-center gap-2 text-[13px]" style={{ color: 'rgba(255,255,255,.65)' }}>
+            <button onClick={() => nav('home')} className="hover:text-white">{t('navHome')}</button><ChevronRight size={14} /><span className="text-white font-semibold">{t('navPlans')}</span>
+          </div>
+          <span className="mt-6 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[12.5px] font-bold" style={{ background: 'rgba(34,211,238,.12)', color: C.cyan, border: '1px solid rgba(34,211,238,.3)' }}><Wallet size={14} />{t('phBadge')}</span>
+          <h1 className="mt-5 text-[38px] sm:text-[54px] leading-[1.05] tracking-tight" style={{ ...display, fontWeight: 800 }}>{t('phTitleA')} <span style={{ background: `linear-gradient(90deg, ${C.cyan}, #7DD3FC)`, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{t('phTitleB')}</span></h1>
+          <p className="mt-5 text-lg leading-relaxed max-w-xl" style={{ color: 'rgba(255,255,255,.74)' }}>{t('phPlansS')}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <button onClick={() => onStart('register')} className="lp2-btn h-12 px-6 rounded-full font-bold inline-flex items-center gap-2" style={{ background: C.cyan, color: C.navyDeep, boxShadow: '0 14px 34px -12px rgba(34,211,238,.7)' }}>{t('phCtaFree')}<ArrowRight size={18} /></button>
+            <button onClick={() => document.getElementById('plans-list')?.scrollIntoView({ behavior: 'smooth' })} className="lp2-btn h-12 px-6 rounded-full font-semibold border text-white" style={{ borderColor: 'rgba(255,255,255,.28)', background: 'rgba(255,255,255,.06)' }}>{t('phCtaCompare')}</button>
+          </div>
+          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm" style={{ color: 'rgba(255,255,255,.72)' }}>
+            {['phT1', 'phT2', 'phT3'].map((k) => <span key={k} className="flex items-center gap-2"><Check size={16} color={C.cyan} strokeWidth={3} />{t(k)}</span>)}
+          </div>
+        </Reveal>
+        <Reveal delay={150}>
+          {/* twa kont yo, an evantay */}
+          <div className="relative hidden sm:block h-[440px] max-w-[500px] mx-auto">
+            {[
+              { k: 'personal', name: 'plPersonal', price: '0 $', sub: 'phFree', feats: ['phF1', 'phF2'], pos: 'left-0 top-[175px] -rotate-[6deg]', z: 1 },
+              { k: 'business', name: 'plBusiness', price: '500 $', sub: 'phOnce', feats: ['phF5', 'phF6'], pos: 'right-0 top-[175px] rotate-[6deg]', z: 1 },
+              { k: 'pro', name: 'plPro', price: '100 $', sub: 'phOnce', feats: ['phF3', 'phF4'], pos: 'left-1/2 -translate-x-1/2 top-0', z: 2, hot: true },
+            ].map((c, n) => (
+              <div key={c.k} className={`absolute ${c.hot ? 'w-[230px]' : 'w-[190px] sm:w-[205px]'} ${c.pos}`} style={{ zIndex: c.z }}>
+              <div className="lp2-float rounded-[26px] p-5" style={{ '--r': '0deg', animationDelay: `${n * .7}s`, background: c.hot ? 'linear-gradient(165deg, #FFFFFF, #FFF6E6)' : 'linear-gradient(165deg, #1B3A6E, #10264D)', color: c.hot ? C.ink : '#fff', border: c.hot ? 0 : '1px solid rgba(255,255,255,.16)', backdropFilter: 'blur(10px)', boxShadow: c.hot ? '0 40px 70px -28px rgba(0,0,0,.7)' : '0 30px 60px -30px rgba(0,0,0,.6)' }}>
+                <div className="flex items-center justify-between">
+                  <span className="w-11 h-11 rounded-2xl flex items-center justify-center" style={{ background: PLAN_GRAD[c.k], boxShadow: PLAN_SHADOW[c.k] }}>{React.createElement(PLAN_ICON[c.k], { size: 20, color: '#fff' })}</span>
+                  {c.hot ? <span className="text-[10.5px] font-extrabold px-2 py-1 rounded-full" style={{ background: '#FFEFD2', color: '#B45309' }}>★ {t('phHot')}</span> : null}
+                </div>
+                <p className="mt-4 text-[17px]" style={{ ...display, fontWeight: 800 }}>{t(c.name)}</p>
+                <p className="mt-1 flex items-baseline gap-1.5"><span className="text-[30px] leading-none" style={{ ...display, fontWeight: 800 }}>{c.price}</span><span className="text-[11.5px]" style={{ opacity: .65 }}>{t(c.sub)}</span></p>
+                <div className="mt-4 space-y-2">
+                  {c.feats.map((f) => <p key={f} className="flex items-start gap-2 text-[12.5px] leading-snug"><Check size={14} className="mt-0.5 shrink-0" color={c.hot ? '#E8901C' : C.cyan} strokeWidth={3} />{t(f)}</p>)}
+                </div>
+              </div>
+              </div>
+            ))}
+          </div>
+          {/* telefòn: lis senp */}
+          <div className="sm:hidden space-y-3">
+            {[['pro', 'plPro', '100 $', 'phOnce', true], ['personal', 'plPersonal', '0 $', 'phFree'], ['business', 'plBusiness', '500 $', 'phOnce']].map(([k, name, price, sub, hot]) => (
+              <div key={k} className="rounded-[20px] p-4 flex items-center gap-3.5" style={hot ? { background: 'linear-gradient(165deg, #FFFFFF, #FFF6E6)', color: C.ink } : { background: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.14)', color: '#fff' }}>
+                <span className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0" style={{ background: PLAN_GRAD[k], boxShadow: PLAN_SHADOW[k] }}>{React.createElement(PLAN_ICON[k], { size: 20, color: '#fff' })}</span>
+                <div className="flex-1"><p className="text-[16px]" style={{ ...display, fontWeight: 800 }}>{t(name)}</p><p className="text-[12px]" style={{ opacity: .65 }}>{t(sub)}</p></div>
+                <p className="text-[22px]" style={{ ...display, fontWeight: 800 }}>{price}</p>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+
+  const plansTrust = (
+    <section className="bg-white border-b" style={{ borderColor: C.border }}>
+      <div className="max-w-6xl mx-auto px-5 py-6 grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {[[BadgeCheck, 'btr1'], [KeyRound, 'btr2'], [Lock, 'btr3'], [Banknote, 'btr4']].map(([Icon, k]) => (
+          <div key={k} className="flex items-center gap-3">
+            <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: '#EAF6FA' }}><Icon size={18} color={C.sky} /></span>
+            <div><p className="text-[13.5px] font-bold leading-tight" style={{ color: C.ink }}>{t(`${k}t`)}</p><p className="text-[12px] leading-snug" style={{ color: C.muted }}>{t(`${k}d`)}</p></div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+
   const PAGE_CONTENT = {
     topup: <>{topupHero}{topupAir}{topupGift}{topupSteps}<QaSec base={300} n={5} eyebrow="faqTitle" title="tqTitle" />{ctaSec}</>,
     bizapply: <BizApplyForm t={t} lang={lang} nav={nav} />,
     home: <>{heroSec}{statsBand}{servicesSec}{topupBlock(true)}{howSec}{plansTeaser}{cardTeaser}{securityTeaser}{bizTeaser}{ctaSec}</>,
-    plans: <><PageHero title={t('phPlansT')} sub={t('phPlansS')} eyebrow={t('navPlans')} />{plansSec}{ctaSec}</>,
+    plans: <>{plansHero}{plansTrust}<div id="plans-list" className="scroll-mt-16">{plansSec}</div><QaSec base={400} n={5} eyebrow="faqTitle" title="pqTitle" />{ctaSec}</>,
     card: <>{cardSec}{whereSec}{cardHow}<QaSec base={200} n={5} eyebrow="faqTitle" title="cqTitle" />{ctaSec}</>,
     business: <>{bizHero}{bizTrust}{bizWho}{bizPayFlow}{bizFeatures}{bizSteps}{plansSec}{bizFaq}{bizCta}</>,
     security: <>{secHero}{secLayers}{secTips}{reportSec}{ctaSec}</>,
