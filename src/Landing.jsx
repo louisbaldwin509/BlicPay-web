@@ -508,6 +508,8 @@ const D = {
   a400_4: ["Pèsonèl: yon pyès idantite ak yon selfi. Pwo: NIF, prèv adrès, relve ak prèv aktivite. Antrepriz: dokiman legal sosyete a ak benefisyè efektif yo.", "Personnel : une pièce d’identité et un selfie. Pro : NIF, justificatif d’adresse, relevé et preuve d’activité. Entreprise : documents légaux de la société et bénéficiaires effectifs.", "Personal: an ID and a selfie. Pro: NIF, proof of address, statement and proof of activity. Business: company legal documents and beneficial owners."],
   q400_5: ["Kijan pou m louvri yon kont Antrepriz?", "Comment ouvrir un compte Entreprise ?", "How do I open a Business account?"],
   a400_5: ["Ranpli fòmilè demann lan sou paj Antrepriz la ak yon imèl pwofesyonèl. Yon konseye BLICPay ap kontakte w.", "Remplissez le formulaire de demande sur la page Entreprises avec votre e-mail professionnel. Un conseiller BLICPay vous contactera.", "Fill in the request form on the Business page with your work email. A BLICPay advisor will contact you."],
+  phRecv: ["Peman resevwa", "Paiement reçu", "Payment received"],
+  ph3acc: ["3 kont, 1 app", "3 comptes, 1 app", "3 accounts, 1 app"],
   navHome: ['Akèy', 'Accueil', 'Home'],
   navSecurity: ['Sekirite', 'Sécurité', 'Security'],
   navHelp: ['Èd', 'Aide', 'Help'],
@@ -2942,30 +2944,36 @@ export default function Landing({ onStart: onStartApp, lang, setLang }) {
           </div>
         </Reveal>
         <Reveal delay={150}>
-          {/* twa kont yo, an evantay */}
-          <div className="relative hidden sm:block h-[440px] max-w-[500px] mx-auto">
-            {[
-              { k: 'personal', name: 'plPersonal', price: '0 $', sub: 'phFree', feats: ['phF1', 'phF2'], pos: 'left-0 top-[175px] -rotate-[6deg]', z: 1 },
-              { k: 'business', name: 'plBusiness', price: '500 $', sub: 'phOnce', feats: ['phF5', 'phF6'], pos: 'right-0 top-[175px] rotate-[6deg]', z: 1 },
-              { k: 'pro', name: 'plPro', price: '100 $', sub: 'phOnce', feats: ['phF3', 'phF4'], pos: 'left-1/2 -translate-x-1/2 top-0', z: 2, hot: true },
-            ].map((c, n) => (
-              <div key={c.k} className={`absolute ${c.hot ? 'w-[230px]' : 'w-[190px] sm:w-[205px]'} ${c.pos}`} style={{ zIndex: c.z }}>
-              <div className="lp2-float rounded-[26px] p-5" style={{ '--r': '0deg', animationDelay: `${n * .7}s`, background: c.hot ? 'linear-gradient(165deg, #FFFFFF, #FFF6E6)' : 'linear-gradient(165deg, #1B3A6E, #10264D)', color: c.hot ? C.ink : '#fff', border: c.hot ? 0 : '1px solid rgba(255,255,255,.16)', backdropFilter: 'blur(10px)', boxShadow: c.hot ? '0 40px 70px -28px rgba(0,0,0,.7)' : '0 30px 60px -30px rgba(0,0,0,.6)' }}>
-                <div className="flex items-center justify-between">
-                  <span className="w-11 h-11 rounded-2xl flex items-center justify-center" style={{ background: PLAN_GRAD[c.k], boxShadow: PLAN_SHADOW[c.k] }}>{React.createElement(PLAN_ICON[c.k], { size: 20, color: '#fff' })}</span>
-                  {c.hot ? <span className="text-[10.5px] font-extrabold px-2 py-1 rounded-full" style={{ background: '#FFEFD2', color: '#B45309' }}>★ {t('phHot')}</span> : null}
-                </div>
-                <p className="mt-4 text-[17px]" style={{ ...display, fontWeight: 800 }}>{t(c.name)}</p>
-                <p className="mt-1 flex items-baseline gap-1.5"><span className="text-[30px] leading-none" style={{ ...display, fontWeight: 800 }}>{c.price}</span><span className="text-[11.5px]" style={{ opacity: .65 }}>{t(c.sub)}</span></p>
-                <div className="mt-4 space-y-2">
-                  {c.feats.map((f) => <p key={f} className="flex items-start gap-2 text-[12.5px] leading-snug"><Check size={14} className="mt-0.5 shrink-0" color={c.hot ? '#E8901C' : C.cyan} strokeWidth={3} />{t(f)}</p>)}
-                </div>
+          {/* foto + kont yo k ap flote */}
+          <div className="relative mx-auto max-w-[500px] h-[360px] sm:h-[500px]">
+            <div className="absolute left-1/2 -translate-x-1/2 bottom-0 w-[300px] h-[300px] sm:w-[420px] sm:h-[420px] rounded-full" style={{ background: `radial-gradient(circle at 50% 40%, rgba(34,211,238,.55), rgba(20,58,115,.35) 55%, transparent 72%)` }} />
+            <div className="absolute left-1/2 -translate-x-1/2 bottom-0 w-[270px] h-[270px] sm:w-[380px] sm:h-[380px] rounded-full border" style={{ borderColor: 'rgba(255,255,255,.14)' }} />
+            <img src="/comptes/personal.webp" alt="" className="absolute left-1/2 -translate-x-1/2 bottom-0 h-[350px] sm:h-[490px] w-auto" style={{ maskImage: 'linear-gradient(180deg, #000 82%, transparent 100%)', WebkitMaskImage: 'linear-gradient(180deg, #000 82%, transparent 100%)' }} />
+            {/* Pro */}
+            <div className="lp2-bob absolute z-10 left-0 top-[18%] w-[190px] sm:w-[210px] rounded-[20px] p-3.5 hidden sm:block" style={{ background: 'linear-gradient(165deg, #FFFFFF, #FFF6E6)', color: C.ink, boxShadow: '0 30px 60px -24px rgba(0,0,0,.6)' }}>
+              <div className="flex items-center gap-2.5">
+                <span className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: PLAN_GRAD.pro, boxShadow: PLAN_SHADOW.pro }}><Store size={17} color="#fff" /></span>
+                <div><p className="text-[13.5px] font-extrabold" style={display}>{t('plPro')}</p><p className="text-[11px]" style={{ color: '#B45309' }}>★ {t('phHot')}</p></div>
               </div>
-              </div>
-            ))}
+              <p className="mt-2.5 text-[12px] flex items-center gap-1.5"><Check size={13} color="#E8901C" strokeWidth={3} />{t('phF3')}</p>
+            </div>
+            {/* notifikasyon */}
+            <div className="lp2-bob absolute z-10 right-0 top-[8%] rounded-2xl bg-white px-3.5 py-2.5 flex items-center gap-2.5" style={{ boxShadow: '0 24px 50px -22px rgba(0,0,0,.55)', animationDelay: '1s' }}>
+              <span className="w-9 h-9 rounded-full flex items-center justify-center" style={{ background: 'rgba(16,185,129,.14)' }}><ArrowDownLeft size={17} color="#0E9F6E" /></span>
+              <div><p className="text-[12.5px] font-bold" style={{ color: C.ink }}>{t('phRecv')}</p><p className="text-[12px] font-extrabold" style={{ color: '#0E9F6E' }}>+2 500 HTG</p></div>
+            </div>
+            {/* Pèsonèl + Antrepriz */}
+            <div className="lp2-bob absolute z-10 right-0 sm:-right-2 bottom-[16%] rounded-2xl px-3 py-2.5 flex items-center gap-2.5 hidden sm:flex" style={{ background: 'rgba(16,38,77,.85)', border: '1px solid rgba(255,255,255,.16)', backdropFilter: 'blur(10px)', boxShadow: '0 24px 50px -22px rgba(0,0,0,.6)', animationDelay: '.5s' }}>
+              {['personal', 'pro', 'business'].map((k) => <span key={k} className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: PLAN_GRAD[k] }}>{React.createElement(PLAN_ICON[k], { size: 15, color: '#fff' })}</span>)}
+              <span className="text-[12px] font-bold text-white pr-1">{t('ph3acc')}</span>
+            </div>
+            <div className="lp2-bob absolute z-10 left-2 sm:left-6 bottom-[10%] rounded-2xl bg-white px-3.5 py-2.5 hidden sm:flex items-center gap-2.5" style={{ boxShadow: '0 24px 50px -22px rgba(0,0,0,.55)', animationDelay: '1.6s' }}>
+              <span className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: PLAN_GRAD.personal }}><UserRound size={16} color="#fff" /></span>
+              <div><p className="text-[12.5px] font-bold" style={{ color: C.ink }}>{t('plPersonal')}</p><p className="text-[11.5px]" style={{ color: C.muted }}>0 $ · {t('phFree')}</p></div>
+            </div>
           </div>
           {/* telefòn: lis senp */}
-          <div className="sm:hidden space-y-3">
+          <div className="sm:hidden space-y-3 mt-6">
             {[['pro', 'plPro', '100 $', 'phOnce', true], ['personal', 'plPersonal', '0 $', 'phFree'], ['business', 'plBusiness', '500 $', 'phOnce']].map(([k, name, price, sub, hot]) => (
               <div key={k} className="rounded-[20px] p-4 flex items-center gap-3.5" style={hot ? { background: 'linear-gradient(165deg, #FFFFFF, #FFF6E6)', color: C.ink } : { background: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.14)', color: '#fff' }}>
                 <span className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0" style={{ background: PLAN_GRAD[k], boxShadow: PLAN_SHADOW[k] }}>{React.createElement(PLAN_ICON[k], { size: 20, color: '#fff' })}</span>
@@ -2977,6 +2985,19 @@ export default function Landing({ onStart: onStartApp, lang, setLang }) {
         </Reveal>
       </div>
     </section>
+  );
+
+  const proImg = (
+    <Reveal className="hidden lg:block">
+      <div className="relative rounded-[30px] overflow-hidden aspect-[4/5]" style={{ background: 'linear-gradient(165deg, #FFF6E2 0%, #FFE3A8 100%)' }}>
+        <div className="absolute inset-x-0 bottom-0 h-1/2" style={{ background: 'radial-gradient(circle at 50% 100%, rgba(232,144,28,.25), transparent 70%)' }} />
+        <img src="/comptes/pro.webp" alt="" loading="lazy" className="absolute left-1/2 -translate-x-1/2 bottom-0 h-[94%] w-auto" />
+        <div className="lp2-bob absolute left-4 top-5 rounded-2xl bg-white px-3.5 py-2.5 flex items-center gap-2.5" style={{ boxShadow: '0 20px 40px -20px rgba(11,27,51,.45)' }}>
+          <span className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: PLAN_GRAD.business }}><BadgeCheck size={15} color="#fff" /></span>
+          <span className="text-[12.5px] font-bold" style={{ color: C.ink }}>{t('bhVerified')}</span>
+        </div>
+      </div>
+    </Reveal>
   );
 
   const plansTrust = (
@@ -2996,7 +3017,7 @@ export default function Landing({ onStart: onStartApp, lang, setLang }) {
     topup: <>{topupHero}{topupAir}{topupGift}{topupSteps}<QaSec base={300} n={5} eyebrow="faqTitle" title="tqTitle" />{ctaSec}</>,
     bizapply: <BizApplyForm t={t} lang={lang} nav={nav} />,
     home: <>{heroSec}{statsBand}{servicesSec}{topupBlock(true)}{howSec}{plansTeaser}{cardTeaser}{securityTeaser}{bizTeaser}{ctaSec}</>,
-    plans: <>{plansHero}{plansTrust}<div id="plans-list" className="scroll-mt-16">{plansSec}</div><QaSec base={400} n={5} eyebrow="faqTitle" title="pqTitle" />{ctaSec}</>,
+    plans: <>{plansHero}{plansTrust}<div id="plans-list" className="scroll-mt-16">{plansSec}</div><QaSec base={400} n={5} eyebrow="faqTitle" title="pqTitle" img={proImg} />{ctaSec}</>,
     card: <>{cardSec}{whereSec}{cardHow}<QaSec base={200} n={5} eyebrow="faqTitle" title="cqTitle" />{ctaSec}</>,
     business: <>{bizHero}{bizTrust}{bizWho}{bizPayFlow}{bizFeatures}{bizSteps}{plansSec}{bizFaq}{bizCta}</>,
     security: <>{secHero}{secLayers}{secTips}{reportSec}{ctaSec}</>,
