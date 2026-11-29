@@ -2504,21 +2504,27 @@ export default function Landing({ onStart: onStartApp, lang, setLang }) {
   // ---------- SEKIRITE ----------
   const secHero = (
     <DarkHero crumb={t('navSecurity')} badge={t('shBadge')} BadgeIcon={ShieldCheck} titleA={t('shTitleA')} titleB={t('shTitleB')} sub={t('phSecS')}>
-      <div className="relative mx-auto lg:mr-0 max-w-[400px] rounded-[28px] p-6 text-white" style={glass}>
+      <div className="relative mx-auto lg:mr-0 max-w-[460px] pb-28 sm:pb-20">
+      <div className="relative ml-auto w-[88%] rounded-[30px] overflow-hidden" style={{ boxShadow: '0 40px 80px -30px rgba(0,0,0,.75)', border: '1px solid rgba(255,255,255,.1)' }}>
+        <img src="/securite/phone-shield.webp" alt="" className="block w-full h-auto" />
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, transparent 55%, rgba(6,18,43,.55))' }} />
+      </div>
+      <div className="lp2-bob absolute left-0 bottom-0 w-[300px] sm:w-[320px] rounded-[24px] p-5 text-white" style={{ ...glass, background: 'linear-gradient(160deg, rgba(16,38,77,.92), rgba(10,31,69,.88))' }}>
         <div className="flex items-center gap-3">
-          <span className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${C.cyan}, ${C.navy})` }}><ShieldCheck size={24} color="#fff" /></span>
+          <span className="w-11 h-11 rounded-2xl flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${C.cyan}, ${C.navy})` }}><ShieldCheck size={22} color="#fff" /></span>
           <div><p className="text-[16px] font-bold" style={display}>{t('shCenter')}</p><p className="text-[12px] text-white/60">{t('shAllOn')}</p></div>
-          <span className="ml-auto text-[22px] font-extrabold" style={{ ...display, color: '#6EE7B7' }}>5/5</span>
+          <span className="ml-auto text-[20px] font-extrabold" style={{ ...display, color: '#6EE7B7' }}>4/4</span>
         </div>
-        <div className="mt-6 space-y-2.5">
-          {[[BadgeCheck, 'shC1'], [Lock, 'shC2'], [Fingerprint, 'shC3'], [Mail, 'shC4'], [BarChart3, 'shC5']].map(([Icon, k]) => (
-            <div key={k} className="flex items-center gap-3 rounded-2xl px-3.5 py-3" style={{ background: 'rgba(255,255,255,.06)' }}>
+        <div className="mt-4 space-y-2">
+          {[[BadgeCheck, 'shC1'], [Lock, 'shC2'], [Fingerprint, 'shC3'], [Mail, 'shC4']].map(([Icon, k]) => (
+            <div key={k} className="flex items-center gap-3 rounded-xl px-3 py-2.5" style={{ background: 'rgba(255,255,255,.06)' }}>
               <Icon size={17} color={C.cyan} />
               <span className="flex-1 text-[13.5px] font-semibold">{t(k)}</span>
               <span className="w-9 h-5 rounded-full relative" style={{ background: '#10B981' }}><span className="absolute right-0.5 top-0.5 w-4 h-4 rounded-full bg-white" /></span>
             </div>
           ))}
         </div>
+      </div>
       </div>
     </DarkHero>
   );
