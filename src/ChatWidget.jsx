@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, ChevronRight, Loader2, MessageCircle, Send, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, ChevronRight, Loader2, MessageCircle, Send, ShieldCheck, X } from 'lucide-react';
 
 // Bul chat BLICPay (stil Zendesk) — an bas a dwat sou tout paj piblik yo.
 // Konvèsasyon yo anrejistre sou sèvè BLICPay (/chat) epi ekip la reponn nan panno admin lan.
@@ -188,7 +188,7 @@ export default function ChatWidget({ lang = 'fr', onFaq }) {
                   <ArrowRight size={17} color={C.muted} />
                 </a>
               </div>
-              <p className="py-3 text-center text-[11.5px] border-t" style={{ color: C.muted, borderColor: C.border }}>🔒 {t('powered')}</p>
+              <p className="py-3 flex items-center justify-center gap-1.5 text-[11.5px] font-medium border-t" style={{ color: C.muted, borderColor: C.border }}><ShieldCheck size={13} strokeWidth={2.2} color={C.sky} />{t('powered')}</p>
             </>
           ) : (
             <>
@@ -246,7 +246,7 @@ export default function ChatWidget({ lang = 'fr', onFaq }) {
                     {busy ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
                   </button>
                 </div>
-                <p className="mt-2 text-center text-[10.5px]" style={{ color: '#94A3B8' }}>🔒 {t('privacy')}</p>
+                <p className="mt-2 flex items-center justify-center gap-1.5 text-[10.5px]" style={{ color: '#94A3B8' }}><ShieldCheck size={12} strokeWidth={2.2} />{t('privacy')}</p>
               </div>}
             </>
           )}
