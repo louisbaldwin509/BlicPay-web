@@ -1840,68 +1840,54 @@ export default function Landing({ onStart: onStartApp, lang, setLang }) {
             <p className="mt-4 text-lg" style={{ color: C.muted }}>{t('plSub')}</p>
           </Reveal>}
 
-          <div className={`${page === 'plans' ? 'mt-2' : 'mt-14'} grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7 max-w-6xl mx-auto items-stretch`}>
+          <div className={`${page === 'plans' ? 'mt-6' : 'mt-16'} grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7 gap-y-10 max-w-6xl mx-auto items-stretch`}>
             {[
               { k: 'personal', tag: 'plTagP', name: 'plPersonal', who: 'plPersonalFor', amount: null, ideal: 'plIdealP', head: 'plIncl', items: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'], cta: 'plOpenPersonal', action: 'register', icon: PLAN_ICON.personal, dark: false },
               { k: 'pro', tag: 'plTagPro', name: 'plPro', who: 'plProFor', amount: '100', ideal: 'plIdealPro', head: 'plPlusP', items: ['pr1', 'pr2', 'pr3', 'pr4', 'pr5', 'pr6'], cta: 'plOpenPro', action: 'register-pro', icon: PLAN_ICON.pro, dark: true },
               { k: 'business', tag: 'plTagB', name: 'plBusiness', who: 'plBusinessFor', amount: '500', ideal: 'plIdealB', head: 'plPlusPro', items: ['b2', 'b3', 'b4', 'b5', 'b6', 'b7'], cta: 'plOpenBusiness', action: 'register-business', icon: PLAN_ICON.business, dark: false },
             ].map((pl, n) => {
-              const dk = pl.dark;
-              const sub = dk ? 'rgba(255,255,255,.68)' : C.muted;
-              const line = dk ? 'rgba(255,255,255,.12)' : C.border;
+              const hot = pl.k === 'pro';
+              const tint = { personal: 'linear-gradient(180deg, #EAF6FD 0%, #F7FBFE 100%)', pro: 'linear-gradient(180deg, #FFF3DC 0%, #FFFBF3 100%)', business: 'linear-gradient(180deg, #E9EEF8 0%, #F7F9FC 100%)' }[pl.k];
+              const accent = { personal: '#1B78D6', pro: '#D97706', business: C.navyDeep }[pl.k];
+              const chk = { personal: '#E5F4FC', pro: '#FFF1D6', business: '#E8EEF8' }[pl.k];
               return (
-              <Reveal key={pl.k} delay={n * 120} className={dk ? 'lg:-my-4' : ''}>
-                <div className="lp2-plan relative h-full rounded-[30px] flex flex-col overflow-hidden" style={dk
-                  ? { background: `linear-gradient(165deg, ${C.navyDeep} 0%, #0E2E66 55%, #154C9C 100%)`, color: '#fff', boxShadow: '0 40px 80px -36px rgba(10,31,69,.75)', outline: '1.5px solid rgba(255,200,90,.55)', outlineOffset: -1.5 }
-                  : { background: '#fff', border: `1px solid ${C.border}`, boxShadow: '0 1px 2px rgba(11,27,51,.04)' }}>
-                  {/* liy koulè anwo */}
-                  <div className="h-1.5 w-full" style={{ background: PLAN_GRAD[pl.k] }} />
-                  {dk && <div className="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full" style={{ background: 'radial-gradient(circle, rgba(255,200,90,.22), transparent 70%)' }} />}
-                  <div className="relative p-7 lg:p-8 flex flex-col flex-1">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{ background: PLAN_GRAD[pl.k], boxShadow: PLAN_SHADOW[pl.k] }}><pl.icon size={23} color="#fff" strokeWidth={1.8} /></span>
-                      {dk
-                        ? <span className="inline-flex items-center gap-1.5 text-[11.5px] font-bold uppercase tracking-wider rounded-full px-3 py-1.5" style={{ background: PLAN_GRAD.pro, color: '#3A2300' }}><Sparkles size={13} />{t('plPopular')}</span>
-                        : <span className="text-[11.5px] font-bold uppercase tracking-wider rounded-full px-3 py-1.5" style={{ background: '#F1F5FA', color: C.muted }}>{t(pl.tag)}</span>}
+              <Reveal key={pl.k} delay={n * 120} className={hot ? 'lg:-translate-y-3' : ''}>
+                <div className="lp2-plan relative h-full rounded-[28px] bg-white flex flex-col" style={hot
+                  ? { border: '2px solid #F2B44A', boxShadow: '0 40px 80px -40px rgba(217,119,6,.45), 0 1px 2px rgba(11,27,51,.04)' }
+                  : { border: `1px solid ${C.border}`, boxShadow: '0 24px 60px -48px rgba(11,27,51,.35), 0 1px 2px rgba(11,27,51,.04)' }}>
+                  {hot && <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-1.5 whitespace-nowrap text-[11.5px] font-extrabold uppercase tracking-wider rounded-full px-3.5 py-1.5" style={{ background: PLAN_GRAD.pro, color: '#3A2300', boxShadow: '0 8px 18px -8px rgba(232,144,28,.9)' }}><Sparkles size={13} />{t('plPopular')}</span>}
+                  {/* tèt kat la */}
+                  <div className="rounded-t-[26px] px-7 lg:px-8 pt-8 pb-7" style={{ background: tint }}>
+                    <div className="flex items-center gap-3.5">
+                      <span className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0" style={{ background: PLAN_GRAD[pl.k], boxShadow: PLAN_SHADOW[pl.k] }}><pl.icon size={22} color="#fff" strokeWidth={1.9} /></span>
+                      <div className="min-w-0">
+                        <h3 className="text-[22px] leading-tight" style={{ ...display, fontWeight: 800, color: C.ink }}>{t(pl.name)}</h3>
+                        <p className="text-[11.5px] font-bold uppercase tracking-wider" style={{ color: accent }}>{t(pl.tag)}</p>
+                      </div>
                     </div>
-                    <h3 className="mt-5 text-[26px] leading-tight" style={{ ...display, fontWeight: 800 }}>{t(pl.name)}</h3>
-                    <p className="mt-1.5 text-[14.5px] leading-snug min-h-[42px]" style={{ color: sub }}>{t(pl.who)}</p>
-
-                    <div className="mt-6 flex items-end gap-2">
-                      {pl.amount ? (
-                        <>
-                          <span className="text-[52px] leading-none tracking-tight" style={{ ...display, fontWeight: 800 }}>{pl.amount}<span className="text-[26px] align-top ml-1" style={{ fontWeight: 700 }}>$</span></span>
-                          <span className="pb-1.5 text-sm leading-tight" style={{ color: sub }}>US<br />{t('plOnce')}</span>
-                        </>
-                      ) : (
-                        <>
-                          <span className="text-[52px] leading-none tracking-tight" style={{ ...display, fontWeight: 800 }}>0<span className="text-[26px] align-top ml-1" style={{ fontWeight: 700 }}>$</span></span>
-                          <span className="pb-1.5 text-sm leading-tight" style={{ color: sub }}>{t('plFree')}<br />{t('plForever')}</span>
-                        </>
-                      )}
+                    <p className="mt-4 text-[14.5px] leading-snug min-h-[42px]" style={{ color: C.muted }}>{t(pl.who)}</p>
+                    <div className="mt-5 flex items-baseline gap-2">
+                      <span className="text-[46px] leading-none tracking-tight" style={{ ...display, fontWeight: 800, color: C.ink }}>{pl.amount || '0'}<span className="text-[22px] ml-0.5" style={{ fontWeight: 700 }}>$</span></span>
+                      <span className="text-[13.5px] font-medium" style={{ color: C.muted }}>{pl.amount ? `US · ${t('plOnce')}` : `${t('plFree')} ${t('plForever')}`}</span>
                     </div>
-                    <p className="mt-2 text-[13px] flex items-center gap-1.5" style={{ color: sub }}><BadgeCheck size={14} color={dk ? '#FFC85A' : C.mint} />{t('plNoSub')}</p>
-
-                    <button onClick={() => onStart(pl.action)} className="lp2-btn mt-6 h-12 rounded-2xl font-bold inline-flex items-center justify-center gap-2 text-[15px]"
-                      style={dk ? { background: PLAN_GRAD.pro, color: '#2A1A00', boxShadow: '0 12px 24px -12px rgba(232,144,28,.9)' } : pl.k === 'business' ? { background: C.navyDeep, color: '#fff' } : { background: '#fff', color: C.navy, border: `1.5px solid ${C.navy}` }}>
+                    <p className="mt-2 text-[12.5px] flex items-center gap-1.5" style={{ color: C.muted }}><BadgeCheck size={14} color={C.mint} />{t('plNoSub')}</p>
+                  </div>
+                  {/* kò kat la */}
+                  <div className="px-7 lg:px-8 pt-6 pb-7 flex flex-col flex-1">
+                    <p className="text-[11.5px] font-bold uppercase tracking-widest" style={{ color: C.muted }}>{t(pl.head)}</p>
+                    <ul className="mt-4 space-y-3 flex-1">
+                      {pl.items.map((it) => (
+                        <li key={it} className="flex items-start gap-3 text-[14.5px] leading-snug" style={{ color: C.ink }}>
+                          <span className="w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-px" style={{ background: chk }}><Check size={12} color={accent} strokeWidth={3.2} /></span>
+                          {t(it)}
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-6 text-[12.5px] leading-snug" style={{ color: C.muted }}>{t(pl.ideal)}</p>
+                    <button onClick={() => onStart(pl.action)} className="lp2-btn mt-4 h-12 rounded-full font-bold inline-flex items-center justify-center gap-2 text-[15px]"
+                      style={hot ? { background: PLAN_GRAD.pro, color: '#2A1A00', boxShadow: '0 12px 24px -12px rgba(232,144,28,.9)' } : pl.k === 'business' ? { background: C.navyDeep, color: '#fff' } : { background: C.navy, color: '#fff' }}>
                       {t(pl.cta)}<ArrowRight size={18} />
                     </button>
-
-                    <p className="mt-6 text-[13px] font-semibold rounded-xl px-3.5 py-2.5 leading-snug" style={dk ? { background: 'rgba(255,255,255,.08)', color: '#E6F4FB' } : { background: '#F4F8FD', color: C.navy }}>{t(pl.ideal)}</p>
-
-                    <div className="mt-6 pt-6" style={{ borderTop: `1px solid ${line}` }}>
-                      <p className="text-[12px] font-bold uppercase tracking-widest" style={{ color: dk ? '#FFC85A' : C.sky }}>{t(pl.head)}</p>
-                      <ul className="mt-4 space-y-3.5">
-                        {pl.items.map((it) => (
-                          <li key={it} className="flex items-start gap-3 text-[14.5px] leading-snug">
-                            <span className="w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-px" style={{ background: dk ? 'rgba(255,200,90,.16)' : pl.k === 'business' ? '#E8EEF8' : '#E5F4FC' }}>
-                              <Check size={12.5} color={dk ? '#FFC85A' : pl.k === 'business' ? C.navyDeep : '#1B78D6'} strokeWidth={3.2} />
-                            </span>
-                            <span style={{ color: dk ? 'rgba(255,255,255,.92)' : C.ink }}>{t(it)}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
                   </div>
                 </div>
               </Reveal>
