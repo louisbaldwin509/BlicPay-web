@@ -1,6 +1,7 @@
 // Paj akèy piblik BLICPay — konsantre sou: kont rechajab, transfè BLICPay → BLICPay,
 // peman (QR), ak kat vityèl/fizik. (Sòl, prè ak epay yo retire nan BLICPay.)
 import React, { useEffect, useState } from 'react';
+import ChatWidget from './ChatWidget.jsx';
 import {
   ArrowRight, ArrowLeftRight, BadgeCheck, Building2, Check, ChevronDown, CreditCard, Globe, Lock, Menu, KeyRound, Mail, AlertTriangle, MessageCircle, Target, Heart, Rocket, BookOpen,
   Phone, QrCode, ShieldCheck, Smartphone, Sparkles, Wallet, X, Fingerprint, Zap, ScanLine, Store,
@@ -3023,6 +3024,7 @@ export default function Landing({ onStart: onStartApp, lang, setLang }) {
 
   return (
     <div style={{ background: '#fff', color: C.ink, overflowX: 'hidden' }}>
+      <ChatWidget lang={lang} onFaq={() => nav('help')} />
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
         html { scroll-behavior: smooth; }
