@@ -20,8 +20,16 @@ const L = {
   wa: ['Ekri nou sou WhatsApp', 'Écrivez-nous sur WhatsApp', 'Message us on WhatsApp'],
   team: ['Sipò BLICPay', 'Support BLICPay', 'BLICPay Support'],
   teamSub: ['Ekip la reponn isit la', 'L’équipe vous répond ici', 'The team replies here'],
-  name: ['Non ou (opsyonèl)', 'Votre nom (facultatif)', 'Your name (optional)'],
-  email: ['Imèl pou resevwa repons lan (opsyonèl)', 'E-mail pour recevoir la réponse (facultatif)', 'Email to get the reply (optional)'],
+  name: ['Non konplè', 'Nom complet', 'Full name'],
+  email: ['Adrès imèl', 'Adresse e-mail', 'Email address'],
+  msg: ['Mesaj ou', 'Votre message', 'Your message'],
+  formT: ['Anvan nou kòmanse', 'Avant de commencer', 'Before we start'],
+  formS: ['Ban nou non ou ak imèl ou pou nou ka reponn ou, menm si ou fèmen paj la.', 'Indiquez votre nom et votre e-mail pour que nous puissions vous répondre, même si vous quittez la page.', 'Share your name and email so we can reply, even if you leave the page.'],
+  start: ['Kòmanse konvèsasyon an', 'Démarrer la conversation', 'Start the conversation'],
+  errName: ['Tanpri mete non ou.', 'Veuillez indiquer votre nom.', 'Please enter your name.'],
+  errEmail: ['Tanpri mete yon adrès imèl valab.', 'Veuillez indiquer une adresse e-mail valide.', 'Please enter a valid email address.'],
+  errMsg: ['Ekri mesaj ou.', 'Écrivez votre message.', 'Write your message.'],
+  teaser: ['Bonjou 👋 Ou gen yon kesyon? Ekri nou isit la.', 'Bonjour 👋 Une question ? Écrivez-nous ici.', 'Hi 👋 Got a question? Message us here.'],
   ph: ['Ekri mesaj ou…', 'Écrivez votre message…', 'Write your message…'],
   intro: ['Poze kesyon ou — nou la pou ede w.', 'Posez votre question — nous sommes là pour vous aider.', 'Ask your question — we’re here to help.'],
   agent: ['Ekip BLICPay', 'Équipe BLICPay', 'BLICPay team'],
@@ -54,6 +62,28 @@ export default function ChatWidget({ lang = 'fr', onFaq }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const listRef = useRef(null);
+  const [shown, setShown] = useState(false); // bouton an parèt apre paj la chaje
+  const [hide, setHide] = useState(false); // kache pandan w ap desann paj la
+  const [teaser, setTeaser] = useState(false);
+
+  useEffect(() => {
+    const a = setTimeout(() => setShown(true), 1200);
+    let seen = false; try { seen = sessionStorage.getItem('bp_chat_teaser') === '1'; } catch { /* */ }
+    const b = seen || readStore() ? null : setTimeout(() => setTeaser(true), 7000);
+    return () => { clearTimeout(a); if (b) clearTimeout(b); };
+  }, []);
+  useEffect(() => {
+    let last = window.scrollY; let idle;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y > last + 6 && y > 200) setHide(true); else if (y < last - 6) setHide(false);
+      last = y; clearTimeout(idle); idle = setTimeout(() => setHide(false), 900);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); clearTimeout(idle); };
+  }, []);
+  const closeTeaser = () => { setTeaser(false); try { sessionStorage.setItem('bp_chat_teaser', '1'); } catch { /* */ } };
+  const away = !open && (!shown || hide);
 
   // Rale mesaj yo (vit lè panèl la louvri, dousman lè li fèmen pou badj la)
   useEffect(() => {
@@ -78,11 +108,16 @@ export default function ChatWidget({ lang = 'fr', onFaq }) {
 
   const send = async () => {
     const body = text.trim();
-    if (!body || busy) return;
+    if (busy) return;
+    if (!conv) {
+      if (name.trim().length < 2) return setErr(t('errName'));
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) return setErr(t('errEmail'));
+    }
+    if (!body) return setErr(conv ? '' : t('errMsg'));
     setBusy(true); setErr('');
     try {
       if (!conv) {
-        const r = await fetch(`${API}/chat/conversations`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: body, name, email, lang, page: window.location.pathname }) });
+        const r = await fetch(`${API}/chat/conversations`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: body, name: name.trim(), email: email.trim(), lang, page: window.location.pathname }) });
         const j = await r.json();
         if (!r.ok) throw new Error(j.error);
         const c = { id: j.id, key: j.key }; writeStore(c); setConv(c); setMsgs(j.messages); setStatus('open');
@@ -165,9 +200,25 @@ export default function ChatWidget({ lang = 'fr', onFaq }) {
               </div>
               <div ref={listRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-2.5" style={{ background: C.bg }}>
                 {!conv && (
-                  <div className="flex gap-2 items-end">
-                    <Avatar size={28} />
-                    <div className="max-w-[80%] rounded-2xl rounded-bl-md bg-white px-3.5 py-2.5 text-[14px] leading-snug" style={{ color: C.ink, border: `1px solid ${C.border}` }}>{t('intro')}</div>
+                  <div className="rounded-2xl bg-white p-4" style={{ border: `1px solid ${C.border}`, boxShadow: '0 10px 30px -18px rgba(11,27,51,.35)' }}>
+                    <div className="flex items-center gap-2.5"><Avatar size={32} /><p className="text-[15px] font-bold" style={{ color: C.ink }}>{t('formT')}</p></div>
+                    <p className="mt-2 text-[13px] leading-snug" style={{ color: C.muted }}>{t('formS')}</p>
+                    <div className="mt-4 space-y-3">
+                      {[['name', name, setName, 'text', 'name', 80], ['email', email, setEmail, 'email', 'email', 160]].map(([k, v, set, type, ac, max]) => (
+                        <label key={k} className="block">
+                          <span className="block text-[12px] font-semibold mb-1" style={{ color: C.ink }}>{t(k)} <span style={{ color: '#E11D48' }}>*</span></span>
+                          <input value={v} onChange={(e) => { set(e.target.value); setErr(''); }} type={type} autoComplete={ac} maxLength={max} required className="w-full h-10 rounded-xl px-3 text-[14px] outline-none focus:ring-2 focus:ring-cyan-200" style={{ border: `1px solid ${C.border}`, color: C.ink }} />
+                        </label>
+                      ))}
+                      <label className="block">
+                        <span className="block text-[12px] font-semibold mb-1" style={{ color: C.ink }}>{t('msg')} <span style={{ color: '#E11D48' }}>*</span></span>
+                        <textarea value={text} onChange={(e) => { setText(e.target.value); setErr(''); }} rows={3} maxLength={2000} className="w-full rounded-xl px-3 py-2 text-[14px] outline-none resize-none focus:ring-2 focus:ring-cyan-200" style={{ border: `1px solid ${C.border}`, color: C.ink }} />
+                      </label>
+                    </div>
+                    {err && <p className="mt-2 text-[12.5px]" style={{ color: '#E11D48' }}>{err}</p>}
+                    <button onClick={send} disabled={busy} className="mt-4 w-full h-11 rounded-xl font-bold text-[14px] text-white flex items-center justify-center gap-2 disabled:opacity-60" style={{ background: `linear-gradient(135deg, ${C.navy}, ${C.sky})` }}>
+                      {busy ? <Loader2 size={16} className="animate-spin" /> : <Send size={15} />}{t('start')}
+                    </button>
                   </div>
                 )}
                 {msgs.map((m, n) => {
@@ -186,13 +237,7 @@ export default function ChatWidget({ lang = 'fr', onFaq }) {
                 })}
                 {status === 'closed' && <p className="text-center text-[12px] py-2" style={{ color: C.muted }}>{t('closed')}</p>}
               </div>
-              <div className="border-t bg-white px-3 pt-2.5 pb-3" style={{ borderColor: C.border }}>
-                {!conv && (
-                  <div className="grid grid-cols-2 gap-2 mb-2">
-                    <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={t('name')} className="h-9 rounded-lg px-2.5 text-[12.5px] outline-none focus:ring-2" style={{ border: `1px solid ${C.border}` }} />
-                    <input value={email} onChange={(e) => setEmail(e.target.value)} maxLength={160} type="email" placeholder={t('email')} className="h-9 rounded-lg px-2.5 text-[12.5px] outline-none focus:ring-2" style={{ border: `1px solid ${C.border}` }} />
-                  </div>
-                )}
+              {conv && <div className="border-t bg-white px-3 pt-2.5 pb-3" style={{ borderColor: C.border }}>
                 {err && <p className="text-[12px] mb-1.5" style={{ color: '#E11D48' }}>{err}</p>}
                 <div className="flex items-end gap-2 rounded-2xl px-3 py-2" style={{ border: `1px solid ${C.border}`, background: '#FAFBFD' }}>
                   <textarea value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }} rows={1} maxLength={2000} placeholder={t('ph')}
@@ -202,15 +247,21 @@ export default function ChatWidget({ lang = 'fr', onFaq }) {
                   </button>
                 </div>
                 <p className="mt-2 text-center text-[10.5px]" style={{ color: '#94A3B8' }}>🔒 {t('privacy')}</p>
-              </div>
+              </div>}
             </>
           )}
         </div>
       )}
 
       {/* bouton bul la */}
-      <button onClick={() => setOpen((o) => !o)} aria-label={t('open')} className={`fixed z-[61] right-5 bottom-5 sm:right-6 sm:bottom-6 w-[60px] h-[60px] rounded-full items-center justify-center text-white transition-transform hover:scale-105 ${open ? 'hidden sm:flex' : 'flex'}`}
-        style={{ background: `linear-gradient(135deg, ${C.navy}, ${C.sky})`, boxShadow: '0 14px 34px -10px rgba(10,31,69,.65)' }}>
+      {teaser && !open && !away && (
+        <div className="fixed z-[61] right-5 sm:right-6 bottom-[92px] sm:bottom-[96px] w-[250px] rounded-2xl bg-white p-3.5 pr-8 cursor-pointer" onClick={() => { closeTeaser(); setOpen(true); }} style={{ boxShadow: '0 18px 40px -16px rgba(6,18,43,.45), 0 0 0 1px rgba(11,27,51,.06)', animation: 'bpChatIn .3s cubic-bezier(.22,1,.36,1)' }}>
+          <div className="flex items-start gap-2.5"><Avatar size={30} /><p className="text-[13.5px] leading-snug font-medium" style={{ color: C.ink }}>{t('teaser')}</p></div>
+          <button onClick={(e) => { e.stopPropagation(); closeTeaser(); }} aria-label="Fermer" className="absolute top-2 right-2 w-6 h-6 rounded-full flex items-center justify-center hover:bg-slate-100"><X size={13} color={C.muted} /></button>
+        </div>
+      )}
+      <button onClick={() => { closeTeaser(); setOpen((o) => !o); }} aria-label={t('open')} className={`fixed z-[61] right-5 bottom-5 sm:right-6 sm:bottom-6 w-[60px] h-[60px] rounded-full items-center justify-center text-white hover:scale-105 ${open ? 'hidden sm:flex' : 'flex'}`}
+        style={{ background: `linear-gradient(135deg, ${C.navy}, ${C.sky})`, boxShadow: '0 14px 34px -10px rgba(10,31,69,.65)', transform: away ? 'translateY(120px) scale(.6)' : 'none', opacity: away ? 0 : 1, transition: 'transform .45s cubic-bezier(.34,1.56,.64,1), opacity .3s' }}>
         <span className="transition-transform duration-200" style={{ transform: open ? 'rotate(90deg)' : 'none' }}>{open ? <X size={26} /> : <MessageCircle size={27} fill="rgba(255,255,255,.12)" />}</span>
         {!open && unread > 0 && <span className="absolute -top-1 -right-1 min-w-[22px] h-[22px] px-1 rounded-full text-[12px] font-bold flex items-center justify-center border-2 border-white" style={{ background: '#E11D48' }}>{unread}</span>}
       </button>
