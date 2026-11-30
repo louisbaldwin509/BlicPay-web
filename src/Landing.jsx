@@ -1857,34 +1857,33 @@ export default function Landing({ onStart: onStartApp, lang, setLang }) {
                   : { border: `1px solid ${C.border}`, boxShadow: '0 24px 60px -48px rgba(11,27,51,.35), 0 1px 2px rgba(11,27,51,.04)' }}>
                   {hot && <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-1.5 whitespace-nowrap text-[11.5px] font-extrabold uppercase tracking-wider rounded-full px-3.5 py-1.5" style={{ background: PLAN_GRAD.pro, color: '#3A2300', boxShadow: '0 8px 18px -8px rgba(232,144,28,.9)' }}><Sparkles size={13} />{t('plPopular')}</span>}
                   {/* tèt kat la */}
-                  <div className="rounded-t-[26px] px-7 lg:px-8 pt-8 pb-7" style={{ background: tint }}>
+                  <div className="rounded-t-[26px] px-6 lg:px-7 pt-6 pb-4" style={{ background: tint }}>
                     <div className="flex items-center gap-3.5">
-                      <span className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0" style={{ background: PLAN_GRAD[pl.k], boxShadow: PLAN_SHADOW[pl.k] }}><pl.icon size={22} color="#fff" strokeWidth={1.9} /></span>
+                      <span className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0" style={{ background: PLAN_GRAD[pl.k], boxShadow: PLAN_SHADOW[pl.k] }}><pl.icon size={20} color="#fff" strokeWidth={1.9} /></span>
                       <div className="min-w-0">
-                        <h3 className="text-[22px] leading-tight" style={{ ...display, fontWeight: 800, color: C.ink }}>{t(pl.name)}</h3>
+                        <h3 className="text-[21px] leading-tight" style={{ ...display, fontWeight: 800, color: C.ink }}>{t(pl.name)}</h3>
                         <p className="text-[11.5px] font-bold uppercase tracking-wider" style={{ color: accent }}>{t(pl.tag)}</p>
                       </div>
                     </div>
-                    <p className="mt-4 text-[14.5px] leading-snug min-h-[42px]" style={{ color: C.muted }}>{t(pl.who)}</p>
-                    <div className="mt-5 flex items-baseline gap-2">
-                      <span className="text-[46px] leading-none tracking-tight" style={{ ...display, fontWeight: 800, color: C.ink }}>{pl.amount || '0'}<span className="text-[22px] ml-0.5" style={{ fontWeight: 700 }}>$</span></span>
+                    <p className="mt-3 text-[14px] leading-snug lg:min-h-[38px]" style={{ color: C.muted }}>{t(pl.who)}</p>
+                    <div className="mt-3.5 flex items-baseline gap-2">
+                      <span className="text-[40px] leading-none tracking-tight" style={{ ...display, fontWeight: 800, color: C.ink }}>{pl.amount || '0'}<span className="text-[22px] ml-0.5" style={{ fontWeight: 700 }}>$</span></span>
                       <span className="text-[13.5px] font-medium" style={{ color: C.muted }}>{pl.amount ? `US · ${t('plOnce')}` : `${t('plFree')} ${t('plForever')}`}</span>
                     </div>
-                    <p className="mt-2 text-[12.5px] flex items-center gap-1.5" style={{ color: C.muted }}><BadgeCheck size={14} color={C.mint} />{t('plNoSub')}</p>
+                    <p className="mt-1.5 text-[12.5px] flex items-center gap-1.5" style={{ color: C.muted }}><BadgeCheck size={14} color={C.mint} />{t('plNoSub')}</p>
                   </div>
                   {/* kò kat la */}
-                  <div className="px-7 lg:px-8 pt-6 pb-7 flex flex-col flex-1">
+                  <div className="px-6 lg:px-7 pt-4 pb-5 flex flex-col flex-1">
                     <p className="text-[11.5px] font-bold uppercase tracking-widest" style={{ color: C.muted }}>{t(pl.head)}</p>
-                    <ul className="mt-4 space-y-3 flex-1">
+                    <ul className="mt-3 space-y-2 flex-1">
                       {pl.items.map((it) => (
-                        <li key={it} className="flex items-start gap-3 text-[14.5px] leading-snug" style={{ color: C.ink }}>
+                        <li key={it} className="flex items-start gap-2.5 text-[13.5px] leading-[1.4]" style={{ color: C.ink }}>
                           <span className="w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-px" style={{ background: chk }}><Check size={12} color={accent} strokeWidth={3.2} /></span>
                           {t(it)}
                         </li>
                       ))}
                     </ul>
-                    <p className="mt-6 text-[12.5px] leading-snug" style={{ color: C.muted }}>{t(pl.ideal)}</p>
-                    <button onClick={() => onStart(pl.action)} className="lp2-btn mt-4 h-12 rounded-full font-bold inline-flex items-center justify-center gap-2 text-[15px]"
+                    <button onClick={() => onStart(pl.action)} className="lp2-btn mt-5 h-11 rounded-full font-bold inline-flex items-center justify-center gap-2 text-[15px]"
                       style={hot ? { background: PLAN_GRAD.pro, color: '#2A1A00', boxShadow: '0 12px 24px -12px rgba(232,144,28,.9)' } : pl.k === 'business' ? { background: C.navyDeep, color: '#fff' } : { background: C.navy, color: '#fff' }}>
                       {t(pl.cta)}<ArrowRight size={18} />
                     </button>
