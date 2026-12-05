@@ -1422,6 +1422,9 @@ export default function BlicPayApp() {
     setView('dashboard');
   }
 
+  // Kont ekip BLICPay (admin/ajan) ak doub verifikasyon: kòd Google Authenticator.
+  const [loginTotp, setLoginTotp] = useState(null);
+
   async function handleAuthSubmit() {
     setAuthError('');
     if (!loginId.trim() || !authForm.password) {
@@ -1432,12 +1435,15 @@ export default function BlicPayApp() {
     try {
       const r = await apiFetch('/auth/login', {
         method: 'POST',
-        body: { identifier: loginId.trim(), password: authForm.password, deviceId: getDeviceId() },
+        body: { identifier: loginId.trim(), password: authForm.password, deviceId: getDeviceId(), ...(loginTotp ? { totp: loginTotp } : {}) },
       });
+      if (r.totpRequired) { setLoginTotp(''); return; }
+      setLoginTotp(null);
       if (r.otpRequired) { setOtp({ challengeId: r.challengeId, email: r.email }); setOtpCode(''); setOtpCooldown(60); return; }
       await enterSession(r.token, r.user, authForm.password);
     } catch (err) {
       if (err.code === 'PRIVATE_BETA') setBetaNotice(err.message); else setAuthError(err.message);
+      if (err.code === 'TOTP_WRONG') setLoginTotp('');
     } finally {
       setAuthLoading(false);
     }
@@ -3006,6 +3012,15 @@ export default function BlicPayApp() {
                   </div>
                 </div>
 
+                {loginTotp !== null && (
+                  <div className="mt-4">
+                    <label className="block text-[13px] font-semibold mb-1.5" style={{ color: C.ink }}>{tt("Kòd aplikasyon otantifikasyon")}</label>
+                    <input autoFocus value={loginTotp} onChange={(e) => setLoginTotp(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
+                      inputMode="numeric" autoComplete="one-time-code" placeholder="••••••"
+                      className="w-full rounded-xl" style={{ height: 52, textAlign: 'center', fontSize: 22, letterSpacing: 10, fontWeight: 700, background: '#fff', border: `1px solid ${C.border}` }} />
+                    <p className="text-[12px] mt-1.5" style={{ color: C.muted }}>{tt("Louvri Google Authenticator sou telefòn ou.")}</p>
+                  </div>
+                )}
                 {authError && (
                   <div className="mt-4 px-3.5 py-3 rounded-xl text-[13px] flex items-start gap-2" style={{ background: '#FDF1F1', border: '1px solid #F5CFCF', color: '#9B2C2C' }}>
                     <AlertCircle size={15} className="shrink-0 mt-px" /> <span>{authError}</span>

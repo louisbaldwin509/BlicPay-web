@@ -341,6 +341,8 @@ export const WEB_DICT = {
   'Louvri dokiman an': ['Ouvrir le document', 'Open the document'],
   'BLICPay Sekirite': ['Sécurité BLICPay', 'BLICPay Security'],
   'Konfime retrè': ['Confirmer le retrait', 'Confirm withdrawal'],
+  'Kòd aplikasyon otantifikasyon': ['Code de l’application d’authentification', 'Authenticator app code'],
+  'Louvri Google Authenticator sou telefòn ou.': ['Ouvrez Google Authenticator sur votre téléphone.', 'Open Google Authenticator on your phone.'],
   'Konfime transfè': ['Confirmer le transfert', 'Confirm transfer'],
   'Bay': ['À', 'To'],
   'Kreye yon kòd PIN anvan ou voye lajan.': ['Créez un code PIN avant d’envoyer de l’argent.', 'Create a PIN before sending money.'],
