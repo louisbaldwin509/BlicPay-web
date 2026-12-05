@@ -25,7 +25,7 @@ import {
   ArrowLeftRight, Plus, Check, Copy, ChevronRight, ArrowLeft, ShieldCheck,
   DollarSign, Smartphone, Banknote, X, AlertCircle, Building2, Eye, EyeOff, RefreshCw, Users, BadgeCheck, PiggyBank,
   Lock, Calendar, Percent, TrendingUp, HandCoins, Globe, Camera, User, LogOut, Phone, Mail, Search, Star, FileText, QrCode, Landmark, Briefcase
-, HelpCircle } from 'lucide-react';
+, HelpCircle, Delete } from 'lucide-react';
 
 // Coupe l'URL réelle de ton backend ici une fois qu'il est déployé
 // (Railway, Render, etc.) — ex: "https://blicpay-api.up.railway.app"
@@ -1958,13 +1958,28 @@ export default function BlicPayApp() {
     const next = pinDigits + d;
     setPinDigits(next);
     setPinError(null);
-    if (next.length === 4) submitPin(next);
+    if (next.length === 4 && pinScreen !== 'setup') submitPin(next);
   }
 
   function pinBackspace() {
     if (pinBusy) return;
     setPinDigits((d) => d.slice(0, -1));
   }
+
+  // Sou òdinatè: tape PIN lan ak klavye a (chif, ⌫, Antre).
+  React.useEffect(() => {
+    if (!(appLocked || pinScreen)) return undefined;
+    const onKey = (e) => {
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (/^[0-9]$/.test(e.key)) { e.preventDefault(); pinDigitPress(e.key); }
+      else if (e.key === 'Backspace') { e.preventDefault(); pinBackspace(); }
+      else if (e.key === 'Enter' && pinScreen === 'setup') { e.preventDefault(); submitPinSetup(); }
+      else if (e.key === 'Escape' && pinScreen && pinScreen !== 'unlock') { e.preventDefault(); cancelPinScreen(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
   async function submitPin(pin) {
     setPinBusy(true);
@@ -2832,6 +2847,12 @@ export default function BlicPayApp() {
         .bp-btn:active { transform: scale(0.98); }
         @keyframes fadein { from { opacity:0; transform: translateY(8px);} to {opacity:1; transform:translateY(0);} }
         .fadein { animation: fadein .3s ease; }
+        @keyframes pinshake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-7px); } 40%, 60% { transform: translateX(7px); } }
+        .pin-shake { animation: pinshake .45s ease; }
+        .pin-key { transition: transform .08s ease, background .15s ease; }
+        .pin-key:hover:not(:disabled) { background: #E8EDF5 !important; }
+        .pin-key:active:not(:disabled) { transform: scale(.93); background: #0B1B33 !important; color: #fff !important; }
+        .pin-dot { transition: transform .15s ease, background .15s ease; }
         @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
         input:focus { outline: none; border-color: ${C.sky} !important; }
       `}</style>
@@ -4140,14 +4161,15 @@ export default function BlicPayApp() {
 
         {(appLocked || pinScreen) && (
           <>
-            <div style={{ position: 'fixed', inset: 0, background: appLocked && !pinScreen ? C.bg : 'rgba(11,27,51,0.55)', zIndex: 60 }} />
+            {/* App verouye → kache tout kontni an (balans, tranzaksyon) dèyè yon flou. */}
+            <div style={{ position: 'fixed', inset: 0, zIndex: 60, background: appLocked || pinScreen === 'unlock' ? 'rgba(7,19,39,0.82)' : 'rgba(11,27,51,0.55)', backdropFilter: appLocked || pinScreen === 'unlock' ? 'blur(18px)' : 'blur(2px)', WebkitBackdropFilter: appLocked || pinScreen === 'unlock' ? 'blur(18px)' : 'blur(2px)' }} />
             <div className="fadein" style={{
               position: 'fixed', inset: 0, zIndex: 61, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16,
             }}>
-              <div style={{ width: '100%', maxWidth: 340, background: C.card, borderRadius: 20, overflow: 'hidden' }}>
+              <div style={{ width: '100%', maxWidth: 360, background: C.card, borderRadius: 26, overflow: 'hidden', boxShadow: '0 30px 80px -20px rgba(7,19,39,0.55)' }}>
 
                 {(pinScreen === 'withdraw' || pinScreen === 'setup' || pinScreen === 'transfer') ? (
-                  <div style={{ background: `linear-gradient(135deg, ${C.navy}, ${C.sky})`, padding: '26px 20px 22px', position: 'relative', overflow: 'hidden' }}>
+                  <div style={{ background: 'linear-gradient(135deg, #071327, #0F2547 55%, #143A73)', padding: '26px 22px 22px', position: 'relative', overflow: 'hidden' }}>
                     <div style={{ position: 'absolute', top: -30, right: -30, width: 110, height: 110, borderRadius: '50%', background: 'rgba(255,255,255,0.08)' }} />
                     <div style={{ position: 'absolute', bottom: -40, left: -20, width: 90, height: 90, borderRadius: '50%', background: 'rgba(255,255,255,0.06)' }} />
                     <div className="flex items-center gap-2" style={{ position: 'relative' }}>
@@ -4187,7 +4209,7 @@ export default function BlicPayApp() {
                     )}
                   </div>
                 ) : (
-                  <div style={{ background: `linear-gradient(135deg, ${C.navy}, ${C.sky})`, padding: '32px 20px 30px', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
+                  <div style={{ background: 'linear-gradient(135deg, #071327, #0F2547 55%, #143A73)', padding: '32px 20px 30px', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
                     <div style={{ position: 'absolute', top: -40, left: -30, width: 120, height: 120, borderRadius: '50%', background: 'rgba(255,255,255,0.08)' }} />
                     <div style={{ position: 'absolute', bottom: -30, right: -20, width: 90, height: 90, borderRadius: '50%', background: 'rgba(255,255,255,0.06)' }} />
                     <div className="w-15 h-15 rounded-full flex items-center justify-center mx-auto" style={{ position: 'relative', width: 60, height: 60, background: 'rgba(255,255,255,0.15)', fontSize: 20, fontWeight: 700, color: '#fff' }}>
@@ -4198,51 +4220,62 @@ export default function BlicPayApp() {
                   </div>
                 )}
 
-                <div style={{ padding: '22px 20px 24px' }}>
+                <div style={{ padding: '24px 24px 22px' }}>
                   {pinScreen === 'setup' && (
                     <input type="password" value={pinSetupPassword} onChange={(e) => setPinSetupPassword(e.target.value)}
                       placeholder={tt("Modpas kont ou (pou konfime)")}
-                      className="w-full mb-4 px-3 py-2.5 rounded-lg text-sm" style={{ border: `1px solid ${C.border}` }} />
+                      className="w-full mb-5 px-4 rounded-xl text-sm" style={{ height: 48, border: `1px solid ${C.border}`, background: '#F8FAFC' }} />
                   )}
 
-                  <p className="text-center text-sm mb-3.5" style={{ color: C.ink }}>
+                  <p className="text-center mb-4" style={{ color: C.ink, fontSize: 14.5, fontWeight: 600 }}>
                     {pinScreen === 'setup' ? tt("Chwazi yon kòd PIN 4 chif") : pinScreen === 'unlock' ? tt("Antre kòd PIN ou pou kontinye") : tt("Antre kòd PIN 4 chif ou")}
                   </p>
 
-                  <div className="flex justify-center gap-3.5 mb-5">
-                    {[0, 1, 2, 3].map((i) => (
-                      <div key={i} style={{
-                        width: 14, height: 14, borderRadius: '50%',
-                        background: i < pinDigits.length ? C.navy : 'transparent',
-                        border: i < pinDigits.length ? 'none' : `1.5px solid ${C.border}`,
-                      }} />
-                    ))}
+                  <div key={pinError || 'ok'} className={`flex justify-center gap-4 ${pinError ? 'pin-shake' : ''}`} style={{ marginBottom: pinError ? 12 : 22 }}>
+                    {[0, 1, 2, 3].map((i) => {
+                      const on = i < pinDigits.length;
+                      return (
+                        <div key={i} className="pin-dot" style={{
+                          width: 16, height: 16, borderRadius: '50%',
+                          background: pinError ? C.danger : on ? '#0B1B33' : 'transparent',
+                          border: on || pinError ? 'none' : '2px solid #CBD5E1',
+                          transform: on ? 'scale(1.1)' : 'scale(1)',
+                        }} />
+                      );
+                    })}
                   </div>
 
-                  {pinError && <p className="text-center text-xs mb-3" style={{ color: C.danger }}>{pinError}</p>}
+                  {pinError && (
+                    <div className="flex items-center justify-center gap-1.5 mb-4 mx-auto px-3 py-1.5 rounded-full" style={{ background: '#FDECEC', width: 'fit-content', maxWidth: '100%' }}>
+                      <AlertCircle size={13} color={C.danger} className="shrink-0" />
+                      <span className="text-xs font-medium" style={{ color: C.danger }}>{pinError}</span>
+                    </div>
+                  )}
 
-                  <div className="grid grid-cols-3 gap-2.5">
+                  <div className="grid grid-cols-3 justify-items-center" style={{ rowGap: 12, columnGap: 18, opacity: pinBusy ? 0.6 : 1 }}>
                     {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
                       <button key={d} onClick={() => pinDigitPress(d)} disabled={pinBusy}
-                        className="bp-btn rounded-xl text-lg font-semibold" style={{ height: 54, border: `0.5px solid ${C.border}`, background: '#fff', color: C.ink }}>
+                        className="pin-key flex items-center justify-center" style={{ width: 66, height: 66, borderRadius: '50%', border: 'none', background: '#F1F4F9', color: '#0B1B33', fontSize: 24, fontWeight: 600, cursor: 'pointer' }}>
                         {d}
                       </button>
                     ))}
                     <div />
                     <button onClick={() => pinDigitPress('0')} disabled={pinBusy}
-                      className="bp-btn rounded-xl text-lg font-semibold" style={{ height: 54, border: `0.5px solid ${C.border}`, background: '#fff', color: C.ink }}>
+                      className="pin-key flex items-center justify-center" style={{ width: 66, height: 66, borderRadius: '50%', border: 'none', background: '#F1F4F9', color: '#0B1B33', fontSize: 24, fontWeight: 600, cursor: 'pointer' }}>
                       0
                     </button>
-                    <button onClick={pinBackspace} disabled={pinBusy}
-                      className="bp-btn rounded-xl flex items-center justify-center" style={{ height: 54, border: 'none', background: 'transparent' }}>
-                      <X size={18} color={C.muted} />
+                    <button onClick={pinBackspace} disabled={pinBusy} aria-label={tt("Efase")}
+                      className="flex items-center justify-center" style={{ width: 66, height: 66, borderRadius: '50%', border: 'none', background: 'transparent', cursor: 'pointer' }}>
+                      <Delete size={24} color="#64748B" />
                     </button>
                   </div>
 
+                  <p className="text-center mt-3 hidden md:block" style={{ color: C.muted, fontSize: 11.5 }}>{tt("Ou ka tape PIN lan ak klavye òdinatè a tou.")}</p>
+
                   {pinScreen === 'setup' && (
                     <button onClick={submitPinSetup} disabled={pinBusy}
-                      className="bp-btn mt-4 w-full py-2.5 rounded-lg text-sm font-semibold text-white"
-                      style={{ background: `linear-gradient(135deg, ${C.navy}, ${C.sky})`, opacity: pinBusy ? 0.7 : 1 }}>
+                      className="bp-btn mt-5 w-full rounded-xl text-[15px] font-semibold text-white"
+                      style={{ height: 50, background: '#0B1B33', opacity: pinBusy || pinDigits.length < 4 ? 0.6 : 1 }}>
                       {pinBusy ? tt("Ap konfime...") : tt("Kreye kòd PIN")}
                     </button>
                   )}

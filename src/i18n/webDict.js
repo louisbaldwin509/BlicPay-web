@@ -343,6 +343,7 @@ export const WEB_DICT = {
   'Konfime retrè': ['Confirmer le retrait', 'Confirm withdrawal'],
   'Kòd aplikasyon otantifikasyon': ['Code de l’application d’authentification', 'Authenticator app code'],
   'Louvri Google Authenticator sou telefòn ou.': ['Ouvrez Google Authenticator sur votre téléphone.', 'Open Google Authenticator on your phone.'],
+  'Ou ka tape PIN lan ak klavye òdinatè a tou.': ['Vous pouvez aussi taper le PIN au clavier.', 'You can also type the PIN on your keyboard.'],
   'Konfime transfè': ['Confirmer le transfert', 'Confirm transfer'],
   'Bay': ['À', 'To'],
   'Kreye yon kòd PIN anvan ou voye lajan.': ['Créez un code PIN avant d’envoyer de l’argent.', 'Create a PIN before sending money.'],
