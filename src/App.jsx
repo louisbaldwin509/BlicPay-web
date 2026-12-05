@@ -1310,6 +1310,7 @@ export default function BlicPayApp() {
   const [pinError, setPinError] = useState(null);
   const [pinBusy, setPinBusy] = useState(false);
   const [pendingWithdraw, setPendingWithdraw] = useState(null);
+  const [pendingTransfer, setPendingTransfer] = useState(null); // { clientId, amount } — tann PIN lan
   const [pinSetupPassword, setPinSetupPassword] = useState('');
   const [solGroups, setSolGroups] = useState([]);
   const [mySolMemberships, setMySolMemberships] = useState([]);
@@ -1948,6 +1949,8 @@ export default function BlicPayApp() {
         setAppLocked(false);
         setPinScreen(null);
         setPinDigits('');
+      } else if (pinScreen === 'transfer' && pendingTransfer) {
+        await doTransfer(pin);
       } else if (pinScreen === 'withdraw' && pendingWithdraw) {
         const { withdrawal } = await apiFetch('/withdrawals', {
           method: 'POST',
@@ -2014,6 +2017,7 @@ export default function BlicPayApp() {
     setPinError(null);
     setPinSetupPassword('');
     setPendingWithdraw(null);
+    setPendingTransfer(null);
     // Si on annule un écran de déverrouillage, il faut aussi déverrouiller,
     // sinon l'app reste bloquée avec appLocked=true et pinScreen=null.
     if (appLocked) setAppLocked(false);
@@ -2032,28 +2036,43 @@ export default function BlicPayApp() {
       flash(tt("Ou pa gen ase lajan pou transfè sa a."));
       return;
     }
+    // PIN lan obligatwa — sèvè a verifye l tou.
+    if (!hasPin) {
+      flash(tt("Kreye yon kòd PIN anvan ou voye lajan."), 'error');
+      setPinScreen('setup');
+      return;
+    }
+    setPendingTransfer({ clientId: transferId.trim(), amount: Number(transferAmount) });
+    setPinError(null);
+    setPinDigits('');
+    setPinScreen('transfer');
+  }
+
+  async function doTransfer(pin) {
+    const p = pendingTransfer;
     setTransferProcessing(true);
     try {
       await apiFetch('/transfers', {
         method: 'POST',
         token,
-        body: { clientId: transferId.trim(), amount: Number(transferAmount) },
+        body: { clientId: p.clientId, amount: p.amount, pin },
       });
-      setBalance((b) => b - Number(transferAmount));
+      setBalance((b) => b - p.amount);
       setTx((t) => [{
         id: 'tr-' + Date.now(),
-        method: tt("Transfè bay {0}", transferId),
-        amount: Number(transferAmount),
+        method: tt("Transfè bay {0}", p.clientId),
+        amount: p.amount,
         ts: Date.now(), status: 'konfime',
         date: 'jodi a',
         type: 'transfè',
       }, ...t]);
+      setPinScreen(null);
+      setPinDigits('');
+      setPendingTransfer(null);
       flash(tt("Transfè a fèt."));
       setTransferId('');
       setTransferAmount('');
       setView('dashboard');
-    } catch (err) {
-      flash(err.message, 'error');
     } finally {
       setTransferProcessing(false);
     }
@@ -2412,11 +2431,28 @@ export default function BlicPayApp() {
       return;
     }
     setPwSaving(true);
-    await new Promise((r) => setTimeout(r, 800));
-    setPwSaving(false);
-    setPwForm({ current: '', next: '', confirm: '' });
-    setView('settings');
-    flash(tr('pwChangedMsg'));
+    try {
+      const r = await apiFetch('/auth/change-password', {
+        method: 'POST',
+        token,
+        body: { currentPassword: pwForm.current, newPassword: pwForm.next, deviceId: getDeviceId() },
+      });
+      // Sèvè a fèmen tout lòt sesyon yo epi voye yon nouvo token pou navigatè sa a.
+      if (r?.token) {
+        setToken(r.token);
+        try {
+          const saved = JSON.parse(localStorage.getItem('blicpay_session') || 'null');
+          if (saved) localStorage.setItem('blicpay_session', JSON.stringify({ ...saved, token: r.token }));
+        } catch { /* pa enpòtan */ }
+      }
+      setPwForm({ current: '', next: '', confirm: '' });
+      setView('settings');
+      flash(tr('pwChangedMsg'));
+    } catch (err) {
+      setPwError(err.message || tr('errCurrentPassword'));
+    } finally {
+      setPwSaving(false);
+    }
   }
 
   async function submitSupportMessage() {
@@ -4076,7 +4112,7 @@ export default function BlicPayApp() {
             }}>
               <div style={{ width: '100%', maxWidth: 340, background: C.card, borderRadius: 20, overflow: 'hidden' }}>
 
-                {(pinScreen === 'withdraw' || pinScreen === 'setup') ? (
+                {(pinScreen === 'withdraw' || pinScreen === 'setup' || pinScreen === 'transfer') ? (
                   <div style={{ background: `linear-gradient(135deg, ${C.navy}, ${C.sky})`, padding: '26px 20px 22px', position: 'relative', overflow: 'hidden' }}>
                     <div style={{ position: 'absolute', top: -30, right: -30, width: 110, height: 110, borderRadius: '50%', background: 'rgba(255,255,255,0.08)' }} />
                     <div style={{ position: 'absolute', bottom: -40, left: -20, width: 90, height: 90, borderRadius: '50%', background: 'rgba(255,255,255,0.06)' }} />
@@ -4086,6 +4122,13 @@ export default function BlicPayApp() {
                       </div>
                       <span className="text-white text-sm font-semibold">{tt("BLICPay Sekirite")}</span>
                     </div>
+                    {pinScreen === 'transfer' && pendingTransfer ? (
+                      <>
+                        <p style={{ position: 'relative', margin: '16px 0 0', color: 'rgba(255,255,255,0.75)', fontSize: 12 }}>{tt("Konfime transfè")}</p>
+                        <p style={{ position: 'relative', margin: '2px 0 0', color: '#fff', fontSize: 28, fontWeight: 700 }}>{money(pendingTransfer.amount)}</p>
+                        <p style={{ position: 'relative', margin: '2px 0 0', color: 'rgba(255,255,255,0.75)', fontSize: 12 }}>{tt("Bay")} {pendingTransfer.clientId}</p>
+                      </>
+                    ) : null}
                     {pinScreen === 'withdraw' && pendingWithdraw ? (
                       <>
                         <p style={{ position: 'relative', margin: '16px 0 0', color: 'rgba(255,255,255,0.75)', fontSize: 12 }}>{tt("Konfime retrè")}</p>
