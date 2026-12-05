@@ -141,6 +141,11 @@ async function apiFetch(path, { method = 'GET', body, token } = {}) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
+  // Sesyon an ekspire oswa fèmen (nouvo modpas, "dekonekte tout aparèy"…) →
+  // retounen sou paj koneksyon an olye rete bloke ak erè.
+  if (res.status === 401 && token && !path.startsWith('/pin/') && !path.startsWith('/auth/')) {
+    try { window.dispatchEvent(new CustomEvent('blicpay:unauthorized', { detail: data.error })); } catch { /* pa enpòtan */ }
+  }
   if (!res.ok) {
     const e = new Error(data.error || 'Yon bagay pa mache. Eseye ankò.');
     e.code = data.code;
@@ -1619,9 +1624,23 @@ export default function BlicPayApp() {
     }
   }
 
+  // Sèvè a di sesyon an pa valab ankò → dekonekte proprman.
+  React.useEffect(() => {
+    const onUnauthorized = (ev) => {
+      logout();
+      if (ev?.detail) setTimeout(() => setAuthError(ev.detail), 0);
+    };
+    window.addEventListener('blicpay:unauthorized', onUnauthorized);
+    return () => window.removeEventListener('blicpay:unauthorized', onUnauthorized);
+  });
+
   function logout() {
     setToken(null);
     setUser(null);
+    setPinScreen(null);
+    setAppLocked(false);
+    setPinDigits('');
+    setLoginTotp(null);
     setTx([]);
     setBalance(0);
     try {
