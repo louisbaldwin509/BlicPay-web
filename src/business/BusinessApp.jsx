@@ -5,13 +5,14 @@
 // Aksyon yo (depo, retrè, transfè, KYC, paramèt…) reitilize flux ki deja egziste nan App.jsx.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
+import { Search, Plus, CheckCircle2, AlertCircle, X, Copy, TrendingUp, TrendingDown, ChevronRight, RefreshCw, Keyboard, Circle } from 'lucide-react';
+// Ikòn pèsonalize BLICPay (duotone) — ranplase ikòn jenerik yo.
 import {
   LayoutGrid, BarChart3, ListOrdered, CreditCard, Building2, Bell, Settings, HelpCircle, LogOut,
-  Search, Plus, ArrowDownLeft, ArrowUpRight, Send, QrCode, MoreHorizontal, Globe, Download, Upload,
-  FileText, CheckCircle2, AlertCircle, Clock, X, ShieldCheck, Copy, Wallet, TrendingUp, TrendingDown,
-  ChevronRight, Lock, RefreshCw, Users, Activity, User, BadgeCheck, KeyRound, Mail, Phone,
-  Smartphone, Eye, EyeOff, Moon, Sun, Keyboard, Printer, Circle, Zap, Flame, Gauge,
-} from 'lucide-react';
+  ArrowDownLeft, ArrowUpRight, Send, QrCode, MoreHorizontal, Globe, Download, Upload, FileText, Clock,
+  ShieldCheck, Wallet, Lock, Users, Activity, User, BadgeCheck, KeyRound, Mail, Phone, Smartphone,
+  Eye, EyeOff, Moon, Sun, Printer, Zap, Flame, Gauge,
+} from './BpIcons.jsx';
 import { makeT, loc } from './i18n.js';
 
 const K = {
@@ -413,10 +414,17 @@ const TILE_TONES_DARK = {
 function Tile({ icon: Icon, tone = 'brand', size = 36 }) {
   const tones = K.isDark ? TILE_TONES_DARK : TILE_TONES;
   const [bg, fg] = tone === 'brand' ? [K.skySoft, K.navy] : tones[tone] || tones.slate;
+  // Marque: kontou ble nwit + aksan syan (de koulè). Lòt yo: menm koulè, aksan dous.
+  const acc = tone === 'brand' ? K.sky : fg;
   return (
-    <span className="inline-flex items-center justify-center shrink-0"
-      style={{ width: size, height: size, borderRadius: Math.round(size * 0.32), background: bg, color: fg }}>
-      <Icon size={Math.round(size * 0.47)} strokeWidth={2.1} />
+    <span className="inline-flex items-center justify-center shrink-0 relative"
+      style={{
+        width: size, height: size, borderRadius: Math.round(size * 0.34), color: fg,
+        background: `linear-gradient(150deg, ${bg} 0%, ${bg} 55%, ${K.isDark ? 'rgba(255,255,255,.04)' : '#fff'} 140%)`,
+        boxShadow: `inset 0 0 0 1px ${K.isDark ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.9)'}, 0 1px 2px rgba(11,27,51,.06)`,
+        '--bp-acc': acc, '--bp-acc-o': tone === 'brand' ? 0.55 : 0.28,
+      }}>
+      <Icon size={Math.round(size * 0.56)} strokeWidth={1.8} />
     </span>
   );
 }
@@ -470,7 +478,7 @@ function DashboardPage({ ctx }) {
         <div className="lg:col-span-8 space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
             {/* Pòtfèy */}
-            <div className="md:col-span-5 rounded-3xl p-5 text-white relative overflow-hidden" style={{ background: `linear-gradient(145deg, ${K.navy} 0%, ${K.navyDeep} 100%)`, boxShadow: `0 20px 40px -24px ${K.navyDeep}` }}>
+            <div className="md:col-span-5 rounded-3xl p-5 text-white relative overflow-hidden" style={{ background: `linear-gradient(145deg, ${K.navy} 0%, ${K.navyDeep} 100%)`, boxShadow: `0 20px 40px -24px ${K.navyDeep}`, '--bp-acc': '#5FD3F5', '--bp-acc-o': 0.45 }}>
               <div className="absolute -right-16 -top-20 w-56 h-56 rounded-full" style={{ background: `radial-gradient(circle, ${K.sky}33 0%, transparent 70%)` }} />
               <BrandDeco size={150} style={{ right: -28, top: 26 }} />
               <div className="relative flex items-start justify-between">
@@ -493,7 +501,7 @@ function DashboardPage({ ctx }) {
               <div className={`relative grid ${ctx.onServices ? 'grid-cols-4' : 'grid-cols-3'} gap-2 mt-3`}>
                 {[[ArrowDownLeft, t('deposit'), onDeposit], [ArrowUpRight, t('withdraw'), onWithdraw], [Send, t('transfer'), onTransfer], ...(ctx.onServices ? [[Smartphone, { ht: 'Sèvis', fr: 'Services', en: 'Services' }[lang] || 'Services', ctx.onServices]] : [])].map(([Icon, label, fn]) => (
                   <button key={label} onClick={fn} className="rounded-2xl py-2.5 flex flex-col items-center gap-1 text-[11px] font-semibold transition hover:bg-white/20" style={{ background: 'rgba(255,255,255,.1)', border: '1px solid rgba(255,255,255,.12)' }}>
-                    <Icon size={16} />{label}
+                    <Icon size={20} />{label}
                   </button>
                 ))}
               </div>
