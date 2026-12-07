@@ -10,7 +10,7 @@ import {
   Search, Plus, ArrowDownLeft, ArrowUpRight, Send, QrCode, MoreHorizontal, Globe, Download, Upload,
   FileText, CheckCircle2, AlertCircle, Clock, X, ShieldCheck, Copy, Wallet, TrendingUp, TrendingDown,
   ChevronRight, Lock, RefreshCw, Users, Activity, User, BadgeCheck, KeyRound, Mail, Phone,
-  Smartphone, Eye, EyeOff, Moon, Sun, Keyboard, Printer, Circle,
+  Smartphone, Eye, EyeOff, Moon, Sun, Keyboard, Printer, Circle, Zap, Flame, Gauge,
 } from 'lucide-react';
 import { makeT, loc } from './i18n.js';
 
@@ -200,7 +200,7 @@ function BizStatusBadge({ status, t }) {
 
 function Modal({ onClose, children, width = 'max-w-md' }) {
   return (
-    <div className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-6" style={{ background: 'rgba(11,27,51,.45)' }} onClick={onClose}>
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-6" style={{ background: 'rgba(11,27,51,.45)' }} onClick={onClose}>
       <div className={`w-full ${width} rounded-t-3xl sm:rounded-3xl p-6 max-h-[92vh] overflow-y-auto`} style={{ background: K.card }} onClick={(e) => e.stopPropagation()}>
         {children}
       </div>
@@ -881,6 +881,197 @@ function ActivityPage({ ctx }) {
   );
 }
 
+// ---------------------------------------------------------------------------
+// KAT JETAB (apèsi) — menm fonksyònman ak app la: yon sèl peman, montan
+// limite, sit chwazi, validite. Nimewo yo se egzanp jiskaske emetè a branche.
+// ---------------------------------------------------------------------------
+const DC_AMOUNTS = [10, 25, 50, 100];
+const DC_LOCKS = [['any', null], ['netflix', '/brands/netflix.png'], ['amazon', '/brands/amazon.png'], ['ebay', '/brands/ebay.png']];
+const DC_VALID = ['1h', '24h', '7d'];
+const DC_HISTORY = [
+  { id: 'h1', amount: 15.49, lock: 'netflix', status: 'used', last4: '8812', when: 'yesterday' },
+  { id: 'h2', amount: 25, lock: 'any', status: 'expired', last4: '3307', when: 'dc_last_week' },
+];
+
+function DisposableFace({ c, reveal, name }) {
+  const dead = c && c.status !== 'ready';
+  const num = c ? (reveal ? '4921 7731 5094 2268' : `•••• •••• •••• ${c.last4 || '2268'}`) : '•••• •••• •••• ••••';
+  return (
+    <div className="relative w-full overflow-hidden rounded-2xl text-white p-5 flex flex-col justify-between" style={{ aspectRatio: '1.586', background: dead ? 'linear-gradient(135deg,#3B4556,#596577)' : 'linear-gradient(135deg,#0A1526,#0F2547 55%,#123468)', boxShadow: '0 18px 36px -18px rgba(7,19,39,.6)' }}>
+      <div aria-hidden="true" className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: 'repeating-linear-gradient(125deg,#fff 0 1px,transparent 1px 26px)' }} />
+      {!dead && <div aria-hidden="true" className="absolute -right-20 -bottom-24 w-64 h-64 rounded-full" style={{ background: 'radial-gradient(circle, rgba(0,198,255,.35), transparent 70%)' }} />}
+      <div className="relative flex items-center justify-between">
+        <span className="flex items-center gap-2"><img src="/brand/logo-symbol.png" alt="" className="h-6 w-auto" /><span className="font-bold">BLICPay</span></span>
+        <Globe size={16} className="opacity-70" />
+      </div>
+      <p className="relative text-[10px] font-semibold tracking-[0.18em] opacity-70 flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full" style={{ background: '#2FC4F0' }} />VIRTUELLE · USAGE UNIQUE</p>
+      <p className="relative font-mono text-[17px] tracking-[0.14em]">{num}</p>
+      <div className="relative flex items-end gap-5 text-[11px]">
+        <div className="flex-1 min-w-0"><p className="opacity-50 text-[9px] tracking-wider">TITULAIRE</p><p className="font-semibold uppercase truncate">{name || '—'}</p></div>
+        <div><p className="opacity-50 text-[9px] tracking-wider">EXP</p><p className="font-semibold">{c ? '01/27' : '••/••'}</p></div>
+        <div><p className="opacity-50 text-[9px] tracking-wider">CVV</p><p className="font-semibold">{c && reveal ? '804' : '•••'}</p></div>
+        <p className="text-2xl font-black italic leading-none">VISA</p>
+      </div>
+      {dead && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className="px-4 py-1.5 border-2 border-white/85 rounded-lg font-black tracking-[0.2em] -rotate-6">{c.status === 'used' ? 'UTILISÉE' : 'EXPIRÉE'}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DisposableSection({ ctx }) {
+  const { t, bizName } = ctx;
+  const [open, setOpen] = useState(false);
+  const [amount, setAmount] = useState(25);
+  const [custom, setCustom] = useState('');
+  const [lock, setLock] = useState('any');
+  const [valid, setValid] = useState('24h');
+  const [created, setCreated] = useState(null);
+  const [reveal, setReveal] = useState(false);
+  const [gate, setGate] = useState(null); // 'create' | 'reveal'
+  const [copied, setCopied] = useState(null);
+  const value = custom ? Number(custom.replace(',', '.')) || 0 : amount;
+  const lockLabel = (l) => (l === 'any' ? t('dc_any') : { netflix: 'Netflix', amazon: 'Amazon', ebay: 'eBay' }[l]);
+  const lockLogo = (l) => DC_LOCKS.find((x) => x[0] === l)?.[1];
+  useEffect(() => { if (!reveal) return undefined; const id = setTimeout(() => setReveal(false), 30000); return () => clearTimeout(id); }, [reveal]);
+  const copy = (k, v) => { navigator.clipboard?.writeText(v).catch(() => {}); setCopied(k); setTimeout(() => setCopied(null), 1400); };
+  const reset = () => { setOpen(false); setCreated(null); setReveal(false); };
+  const chip = (on) => ({ background: on ? K.navy : K.card, color: on ? '#fff' : K.ink, borderColor: on ? K.navy : K.border });
+
+  return (
+    <Card className="p-5 mb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <Tile icon={Zap} size={44} />
+          <div>
+            <h2 className="text-lg font-bold">{t('dc_title')}</h2>
+            <p className="text-xs" style={{ color: K.muted }}>{t('dc_sub')}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full" style={{ background: K.skySoft, color: K.navy }}>{t('card_soon')}</span>
+          <button onClick={() => { setOpen(true); setCreated(null); }} className="h-10 px-4 rounded-full text-sm font-semibold flex items-center gap-2 text-white" style={{ background: K.navy }}><Plus size={16} />{t('dc_create_btn')}</button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
+        {[[Zap, t('dc_f1')], [Gauge, t('dc_f2')], [Flame, t('dc_f3')]].map(([Icon, label]) => (
+          <div key={label} className="flex items-center gap-2.5 rounded-2xl px-3.5 py-3 text-sm font-medium" style={{ background: K.bg }}>
+            <Icon size={16} style={{ color: K.navy }} />{label}
+          </div>
+        ))}
+      </div>
+
+      <h3 className="text-sm font-bold mt-6 mb-2">{t('dc_mine')}</h3>
+      <div className="rounded-2xl border" style={{ borderColor: K.border }}>
+        {DC_HISTORY.map((h, i) => (
+          <div key={h.id} className={`flex items-center gap-3 px-4 py-3 ${i ? 'border-t' : ''}`} style={{ borderColor: K.border }}>
+            {lockLogo(h.lock) ? <img src={lockLogo(h.lock)} alt="" className="w-9 h-9 rounded-xl object-contain p-1 border" style={{ borderColor: K.border, background: "#fff" }} /> : <Tile icon={Globe} size={36} tone="slate" />}
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold">{lockLabel(h.lock)}</p>
+              <p className="text-xs" style={{ color: K.muted }}>•••• {h.last4} · {t(h.when)}</p>
+            </div>
+            <div className="text-right">
+              <p className="text-sm font-bold tabular-nums">${h.amount}</p>
+              <p className="text-[11px] font-semibold flex items-center gap-1 justify-end" style={{ color: h.status === 'used' ? K.mint : K.muted }}><span className="w-1.5 h-1.5 rounded-full" style={{ background: h.status === 'used' ? K.mint : K.muted }} />{h.status === 'used' ? t('dc_used') : t('dc_expired')}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {open && (
+        <Modal onClose={reset} width="max-w-lg">
+          {!created ? (
+            <>
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-bold">{t('dc_title')}</h2>
+                <button onClick={reset} className="w-9 h-9 rounded-full flex items-center justify-center" style={{ background: K.bg }} aria-label="close"><X size={16} /></button>
+              </div>
+              <DisposableFace name={bizName} />
+              <p className="text-xs font-bold uppercase tracking-wider mt-5 mb-2" style={{ color: K.muted }}>{t('dc_max')}</p>
+              <div className="grid grid-cols-4 gap-2">
+                {DC_AMOUNTS.map((a) => (
+                  <button key={a} onClick={() => { setCustom(''); setAmount(a); }} className="h-12 rounded-xl border text-base font-bold" style={chip(!custom && amount === a)}>${a}</button>
+                ))}
+              </div>
+              <div className="relative mt-2">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold" style={{ color: K.muted }}>$</span>
+                <input value={custom} onChange={(e) => setCustom(e.target.value.replace(/[^\d.,]/g, ''))} placeholder={t('dc_custom')} inputMode="decimal"
+                  className="w-full h-12 pl-8 pr-3 rounded-xl border text-sm outline-none" style={{ borderColor: custom ? K.navy : K.border, background: K.card, color: K.ink }} />
+              </div>
+              <p className="text-xs font-bold uppercase tracking-wider mt-5 mb-2" style={{ color: K.muted }}>{t('dc_where')}</p>
+              <div className="grid grid-cols-2 gap-2">
+                {DC_LOCKS.map(([l, logo]) => (
+                  <button key={l} onClick={() => setLock(l)} className="h-14 rounded-xl border-2 px-3 flex items-center gap-2.5 text-sm font-semibold"
+                    style={{ borderColor: lock === l ? K.navy : K.border, background: lock === l ? K.skySoft : K.card, color: K.ink }}>
+                    {logo ? <img src={logo} alt="" className="w-8 h-8 rounded-lg object-contain p-0.5 border" style={{ borderColor: K.border, background: "#fff" }} /> : <Tile icon={Globe} size={32} />}
+                    <span className="flex-1 text-left">{lockLabel(l)}</span>
+                    <span className="w-4 h-4 rounded-full border-2 flex items-center justify-center" style={{ borderColor: lock === l ? K.navy : K.border }}>{lock === l && <span className="w-2 h-2 rounded-full" style={{ background: K.navy }} />}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs font-bold uppercase tracking-wider mt-5 mb-2" style={{ color: K.muted }}>{t('dc_validity')}</p>
+              <div className="flex p-1 rounded-xl" style={{ background: K.bg }}>
+                {DC_VALID.map((v) => (
+                  <button key={v} onClick={() => setValid(v)} className="flex-1 h-10 rounded-lg text-sm font-semibold"
+                    style={valid === v ? { background: K.card, color: K.ink, boxShadow: '0 1px 4px rgba(0,0,0,.1)' } : { color: K.muted }}>{t(`dc_v_${v}`)}</button>
+                ))}
+              </div>
+              <button disabled={!value} onClick={() => setGate('create')} className="mt-6 w-full h-12 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 text-white disabled:opacity-50" style={{ background: K.navy }}>
+                <Zap size={16} />{t('dc_create', { a: `$${value || 0}` })}
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-bold">{t('dc_ready')}</h2>
+                <button onClick={reset} className="w-9 h-9 rounded-full flex items-center justify-center" style={{ background: K.bg }} aria-label="close"><X size={16} /></button>
+              </div>
+              <DisposableFace c={created} reveal={reveal} name={bizName} />
+              <div className="grid grid-cols-3 rounded-2xl border mt-4" style={{ borderColor: K.border }}>
+                {[[t('dc_cap'), `$${created.amount}`], [t('dc_site'), lockLabel(created.lock)], [t('dc_validity'), t(`dc_v_${created.valid}`)]].map(([k, v], i) => (
+                  <div key={k} className={`px-4 py-3 ${i ? 'border-l' : ''}`} style={{ borderColor: K.border }}>
+                    <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: K.muted }}>{k}</p>
+                    <p className="text-sm font-bold mt-0.5 truncate">{v}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="rounded-2xl border mt-3" style={{ borderColor: K.border }}>
+                {[['num', t('dc_number'), '4921 7731 5094 2268'], ['exp', 'EXP', '01/27'], ['cvv', 'CVV', '804']].map(([k, label, v], i) => (
+                  <div key={k} className={`flex items-center gap-3 px-4 py-3 ${i ? 'border-t' : ''}`} style={{ borderColor: K.border }}>
+                    <span className="w-28 text-sm" style={{ color: K.muted }}>{label}</span>
+                    <span className="flex-1 font-mono font-semibold tracking-wider">{reveal ? v : k === 'num' ? `•••• ${v.slice(-4)}` : '•••'}</span>
+                    <button onClick={() => (reveal ? copy(k, v.replace(/\s/g, '')) : setGate('reveal'))} className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: copied === k ? K.mintSoft : K.bg, color: copied === k ? K.mint : K.navy }} aria-label="copy">
+                      {copied === k ? <CheckCircle2 size={15} /> : <Copy size={15} />}
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <button onClick={() => (reveal ? setReveal(false) : setGate('reveal'))} className="mt-3 w-full h-11 rounded-xl border text-sm font-semibold flex items-center justify-center gap-2" style={{ borderColor: K.border, color: K.navy }}>
+                {reveal ? <EyeOff size={15} /> : <Eye size={15} />}{reveal ? t('card_hide') : t('card_show')}
+              </button>
+              <div className="flex items-center gap-3 mt-3 rounded-2xl p-3.5 text-sm" style={{ background: K.bg }}>
+                <span className="w-8 h-8 rounded-lg flex items-center justify-center text-white shrink-0" style={{ background: '#F97316' }}><Flame size={16} /></span>
+                {t('dc_burn')}
+              </div>
+              <button onClick={reset} className="mt-4 w-full h-12 rounded-2xl text-sm font-bold text-white" style={{ background: K.navy }}>{t('dc_done')}</button>
+            </>
+          )}
+        </Modal>
+      )}
+      {gate && (
+        <PinGate ctx={ctx} onClose={() => setGate(null)} onOk={() => {
+          if (gate === 'create') { setCreated({ amount: value, lock, valid, status: 'ready', last4: '2268' }); setReveal(true); }
+          else setReveal(true);
+          setGate(null);
+        }} />
+      )}
+    </Card>
+  );
+}
+
 function CardPage({ ctx }) {
   const { personal } = ctx;
   const { t, lang, user, token, apiFetch, flash, balance, ops, months, stats, recentPeople, types, biz, profile, bizStatus, approved, bizName, loading, load, search, setSearch, setPage, setShowReceive, describe, dateFmt, timeFmt, hello, firstName, isIn, isOut, pageHeader, onDeposit, onWithdraw, onTransfer, onKyc, onSettings, onSupport, onChangePassword, onLogout } = ctx;
@@ -907,6 +1098,7 @@ function CardPage({ ctx }) {
           </Card>
         ))}
       </div>
+      <DisposableSection ctx={ctx} />
       <Card className="p-5">
         <h2 className="text-lg font-bold mb-4">{t('card_limits')}</h2>
         <div className={`grid ${personal ? 'grid-cols-2' : 'grid-cols-3'} gap-3 text-sm`}>
