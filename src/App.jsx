@@ -4162,7 +4162,7 @@ export default function BlicPayApp() {
         {(appLocked || pinScreen) && (
           <>
             {/* App verouye → kache tout kontni an (balans, tranzaksyon) dèyè yon flou. */}
-            <div style={{ position: 'fixed', inset: 0, zIndex: 60, background: appLocked || pinScreen === 'unlock' ? 'rgba(7,19,39,0.82)' : 'rgba(11,27,51,0.55)', backdropFilter: appLocked || pinScreen === 'unlock' ? 'blur(18px)' : 'blur(2px)', WebkitBackdropFilter: appLocked || pinScreen === 'unlock' ? 'blur(18px)' : 'blur(2px)' }} />
+            <div data-bp-modal="pin" style={{ position: 'fixed', inset: 0, zIndex: 60, background: appLocked || pinScreen === 'unlock' ? 'rgba(7,19,39,0.82)' : 'rgba(11,27,51,0.55)', backdropFilter: appLocked || pinScreen === 'unlock' ? 'blur(18px)' : 'blur(2px)', WebkitBackdropFilter: appLocked || pinScreen === 'unlock' ? 'blur(18px)' : 'blur(2px)' }} />
             <div className="fadein" style={{
               position: 'fixed', inset: 0, zIndex: 61, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16,
             }}>

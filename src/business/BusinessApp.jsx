@@ -10,7 +10,7 @@ import {
   Search, Plus, ArrowDownLeft, ArrowUpRight, Send, QrCode, MoreHorizontal, Globe, Download, Upload,
   FileText, CheckCircle2, AlertCircle, Clock, X, ShieldCheck, Copy, Wallet, TrendingUp, TrendingDown,
   ChevronRight, Lock, RefreshCw, Users, Activity, User, BadgeCheck, KeyRound, Mail, Phone,
-  Smartphone,
+  Smartphone, Eye, EyeOff, Moon, Sun, Keyboard, Printer, Circle,
 } from 'lucide-react';
 import { makeT, loc } from './i18n.js';
 
@@ -31,6 +31,62 @@ const K = {
   danger: '#D14343',
   dangerSoft: '#FCEBEB',
 };
+// Koulè baz (mòd klè) ak mòd fonse — K chanje dapre chwa kliyan an.
+const LIGHT = { bg: '#F3F6FB', card: '#FFFFFF', border: '#E5EAF2', ink: '#0B1B33', muted: '#6B7684', mintSoft: '#E5F5F0', amberSoft: '#FDF3E3', dangerSoft: '#FCEBEB', hover: '#F6F8FB' };
+const DARK = { bg: '#0A1120', card: '#111A2B', border: '#1F2B42', ink: '#E7ECF4', muted: '#93A0B5', mintSoft: '#0E2C25', amberSoft: '#2E2310', dangerSoft: '#341A1E', hover: '#16223A' };
+
+// Kantite ak santim yo pi piti: 25 400,00 HTG
+function Money({ value, hidden, cur = 'HTG', lang, big = 'text-[30px]', curCls = 'text-base' }) {
+  const dec = lang === 'en' ? '.' : ',';
+  if (hidden) return <span className={`${big} font-bold tracking-tight`}>•••••• <span className={`${curCls} font-semibold opacity-70`}>{cur}</span></span>;
+  return (
+    <span className={`${big} font-bold tracking-tight tabular-nums`}>
+      {fmt(value)}<span className="opacity-60" style={{ fontSize: '0.55em' }}>{dec}00</span> <span className={`${curCls} font-semibold opacity-70`}>{cur}</span>
+    </span>
+  );
+}
+
+// Blòk gri anime pandan chajman an.
+function Skel({ w = '100%', h = 14, r = 8, className = '' }) {
+  return <span className={`bp-skel block ${className}`} style={{ width: w, height: h, borderRadius: r }} />;
+}
+
+// Ti koub tandans (sparkline).
+function Spark({ values, color }) {
+  const W = 96, H = 30;
+  const max = Math.max(1, ...values);
+  const pts = values.map((v, i) => [(i / Math.max(1, values.length - 1)) * W, H - 3 - (v / max) * (H - 6)]);
+  const d = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+  const id = `sg${color.replace('#', '')}`;
+  return (
+    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+      <defs><linearGradient id={id} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={color} stopOpacity=".25" /><stop offset="1" stopColor={color} stopOpacity="0" /></linearGradient></defs>
+      <path d={`${d} L${W},${H} L0,${H} Z`} fill={`url(#${id})`} />
+      <path d={d} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// Etikèt jou pou gwoupe istorik la: Jodi a / Yè / Lendi 30 novanm
+function dayLabel(d, t, lang) {
+  const a = new Date(); a.setHours(0, 0, 0, 0);
+  const b = new Date(d); b.setHours(0, 0, 0, 0);
+  const diff = Math.round((a - b) / DAY);
+  if (diff === 0) return t('today');
+  if (diff === 1) return t('yesterday');
+  const s = d.toLocaleDateString(lang === 'en' ? 'en-US' : 'fr-FR', { weekday: 'long', day: 'numeric', month: 'long', ...(b.getFullYear() !== a.getFullYear() ? { year: 'numeric' } : {}) });
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+function groupByDay(rows, t, lang) {
+  const out = [];
+  for (const o of rows) {
+    const label = dayLabel(o.date, t, lang);
+    const last = out[out.length - 1];
+    if (last && last.label === label) last.rows.push(o); else out.push({ label, rows: [o] });
+  }
+  return out;
+}
+
 // Chak kalite kont gen pwòp idantite vizyèl li (koulè prensipal + aksan + fon):
 //  - Pèsonèl : ble syèl, klè — kat Basic
 //  - Pwo     : ankr + lò — kat Standard
@@ -193,7 +249,7 @@ function CashFlowChart({ months, mode, t }) {
                         height: `${h}%`,
                         background: isActive
                           ? (neg ? K.danger : `linear-gradient(180deg, ${K.sky}, ${K.navy})`)
-                          : neg ? '#F6D5D5' : '#DCEAF7',
+                          : neg ? (K.isDark ? '#4A2228' : '#F6D5D5') : (K.isDark ? '#22324F' : '#DCEAF7'),
                       }} />
                   </div>
                   <span className="h-6 pt-1.5 text-[10px] sm:text-[11px] font-medium" style={{ color: isActive ? K.ink : K.muted }}>{m.label}</span>
@@ -253,15 +309,91 @@ function BarList({ rows, color, t }) {
 // ---------------------------------------------------------------------------
 // Kat (menm 3 desen ak app mobil la)
 // ---------------------------------------------------------------------------
-function BizCard({ variant = 'shield', name, number = '**** **** **** ****', small = false }) {
+// Menm kat ak app la: nimewo kache (4 dènye chif), dat ekspirasyon, CVV sou demann.
+const CARD_SAMPLE = { ocean: '4821', world: '7390', shield: '1056' };
+function BizCard({ variant = 'shield', name, small = false, reveal = false }) {
   const img = { ocean: '/cards/card-ocean.jpg', world: '/cards/card-world.jpg', shield: '/cards/card-shield.jpg' }[variant];
+  const last4 = CARD_SAMPLE[variant] || '0000';
+  const number = reveal ? `4921 7731 5094 ${last4}` : `•••• •••• •••• ${last4}`;
   return (
-    <div className="relative w-full overflow-hidden rounded-2xl shadow-md" style={{ aspectRatio: '1.586', backgroundImage: `url(${img})`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+    <div className="relative w-full overflow-hidden rounded-2xl" style={{ aspectRatio: '1.586', backgroundImage: `url(${img})`, backgroundSize: 'cover', backgroundPosition: 'center', boxShadow: '0 18px 36px -18px rgba(7,19,39,.55)' }}>
       <div className={`absolute inset-x-0 bottom-0 ${small ? 'p-3' : 'p-4'}`} style={{ color: '#fff', textShadow: '0 1px 2px rgba(0,0,0,.45)' }}>
-        <p className={`${small ? 'text-xs' : 'text-sm'} font-mono tracking-widest opacity-90`}>{number}</p>
-        <p className={`${small ? 'text-[11px]' : 'text-xs'} font-semibold uppercase tracking-wide mt-1 truncate`}>{name}</p>
+        <p className={`${small ? 'text-xs' : 'text-[15px]'} font-mono tracking-[0.16em]`}>{number}</p>
+        <div className="flex items-end gap-4 mt-1.5 pr-[28%]">
+          <p className={`${small ? 'text-[11px]' : 'text-xs'} font-semibold uppercase tracking-wide truncate`}>{name}</p>
+          {!small && <p className="text-[11px] font-semibold tabular-nums whitespace-nowrap"><span className="opacity-60 mr-1">EXP</span>09/29</p>}
+          {!small && reveal && <p className="text-[11px] font-semibold tabular-nums whitespace-nowrap"><span className="opacity-60 mr-1">CVV</span>804</p>}
+        </div>
       </div>
     </div>
+  );
+}
+
+// Konfime PIN anvan montre detay kat la (sèvè a verifye PIN lan).
+function PinGate({ ctx, onOk, onClose }) {
+  const { t, apiFetch, token } = ctx;
+  const [pin, setPin] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const submit = async (v) => {
+    setBusy(true); setErr('');
+    try { await apiFetch('/pin/verify', { method: 'POST', body: { pin: v }, token }); onOk(); }
+    catch (e) { setErr(e.message); setPin(''); }
+    finally { setBusy(false); }
+  };
+  return (
+    <Modal onClose={onClose} width="max-w-sm">
+      <div className="text-center">
+        <span className="mx-auto w-12 h-12 rounded-2xl flex items-center justify-center" style={{ background: K.skySoft, color: K.navy }}><ShieldCheck size={22} /></span>
+        <p className="text-lg font-bold mt-3">{t('gate_title')}</p>
+        <p className="text-sm mt-1" style={{ color: K.muted }}>{t('gate_sub')}</p>
+        <input autoFocus value={pin} disabled={busy} inputMode="numeric" type="password" maxLength={4} placeholder="••••"
+          onChange={(e) => { const v = e.target.value.replace(/\D/g, '').slice(0, 4); setPin(v); if (v.length === 4) submit(v); }}
+          className="mt-5 w-40 h-14 rounded-2xl border text-center text-2xl font-bold tracking-[0.5em] outline-none" style={{ borderColor: err ? K.danger : K.border, background: K.bg, color: K.ink }} />
+        {err && <p className="text-xs font-medium mt-3" style={{ color: K.danger }}>{err}</p>}
+        <button onClick={onClose} className="mt-5 block mx-auto text-sm font-semibold" style={{ color: K.muted }}>{t('cancel')}</button>
+      </div>
+    </Modal>
+  );
+}
+
+// Resi detaye yon operasyon (ka enprime oswa anrejistre an PDF).
+function ReceiptModal({ ctx, op, onClose }) {
+  const { t, describe, dateFmt, timeFmt, user, lang } = ctx;
+  const d = describe(op);
+  const plus = op.kind === 'deposit' || op.kind === 'in';
+  const ref = `BP-${String(op.id).slice(-8).toUpperCase()}`;
+  const rows = [
+    [t('r_type'), d.title], [t('col_party'), d.sub || '—'], [t('col_date'), `${dateFmt(op.date)} · ${timeFmt(op.date)}`],
+    [t('col_status'), t(`st_${op.status}`)], [t('r_ref'), ref], [t('r_account'), `${user?.fullName || ''} · ${user?.clientId || ''}`],
+  ];
+  const print = () => {
+    const w = window.open('', '_blank', 'width=520,height=720');
+    if (!w) return;
+    const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(t('r_title'))} ${esc(ref)}</title><style>body{font-family:Inter,Arial,sans-serif;color:#0B1B33;margin:40px}h1{font-size:18px;margin:16px 0 2px}.amt{font-size:32px;font-weight:700;margin:18px 0}.row{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid #E5EAF2;font-size:13px}.row span:first-child{color:#6B7684}.foot{margin-top:28px;font-size:11px;color:#6B7684}</style></head><body><img src="${location.origin}/brand/logo-full.png" style="height:40px"><h1>${esc(t('r_title'))}</h1><div style="color:#6B7684;font-size:12px">${esc(ref)}</div><div class="amt">${plus ? '+' : '−'}${esc(htg(op.amount))}</div>${rows.map(([k, v]) => `<div class="row"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}<div class="foot">${esc(t('r_foot'))}</div><script>window.onload=()=>{window.print()}<\/script></body></html>`);
+    w.document.close();
+  };
+  return (
+    <Modal onClose={onClose}>
+      <div className="flex items-start justify-between">
+        <OpIcon kind={op.kind} method={op.method} />
+        <button onClick={onClose} className="w-9 h-9 rounded-full flex items-center justify-center" style={{ background: K.bg }} aria-label="close"><X size={16} /></button>
+      </div>
+      <p className="text-sm font-semibold mt-4" style={{ color: K.muted }}>{d.title}</p>
+      <p className="text-[32px] font-bold tabular-nums tracking-tight" style={{ color: plus ? K.mint : K.ink }}>{plus ? '+' : '−'}{htg(op.amount)}</p>
+      <div className="mt-1"><StatusPill status={op.status} t={t} /></div>
+      <div className="mt-5 rounded-2xl border" style={{ borderColor: K.border }}>
+        {rows.map(([k, v], i) => (
+          <div key={k} className={`flex justify-between gap-4 px-4 py-3 text-sm ${i ? 'border-t' : ''}`} style={{ borderColor: K.border }}>
+            <span style={{ color: K.muted }}>{k}</span><span className="font-semibold text-right">{v}</span>
+          </div>
+        ))}
+      </div>
+      <button onClick={print} className="mt-5 w-full h-12 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 text-white" style={{ background: K.navy }}>
+        <Printer size={16} />{t('r_print')}
+      </button>
+    </Modal>
   );
 }
 
@@ -274,8 +406,13 @@ const TILE_TONES = {
   mint: ['#E7F6EF', '#12976B'], rose: ['#FDECEF', '#D6304C'], amber: ['#FEF4E2', '#C77A12'],
   violet: ['#F1ECFE', '#6D28D9'], slate: ['#EEF1F5', '#475569'],
 };
+const TILE_TONES_DARK = {
+  mint: ['rgba(18,151,107,.16)', '#34D399'], rose: ['rgba(214,48,76,.16)', '#FB7185'], amber: ['rgba(232,144,28,.16)', '#FFC85A'],
+  violet: ['rgba(109,40,217,.18)', '#A78BFA'], slate: ['rgba(148,163,184,.14)', '#CBD5E1'],
+};
 function Tile({ icon: Icon, tone = 'brand', size = 36 }) {
-  const [bg, fg] = tone === 'brand' ? [K.skySoft, K.navy] : TILE_TONES[tone] || TILE_TONES.slate;
+  const tones = K.isDark ? TILE_TONES_DARK : TILE_TONES;
+  const [bg, fg] = tone === 'brand' ? [K.skySoft, K.navy] : tones[tone] || tones.slate;
   return (
     <span className="inline-flex items-center justify-center shrink-0"
       style={{ width: size, height: size, borderRadius: Math.round(size * 0.32), background: bg, color: fg }}>
@@ -303,18 +440,24 @@ function DashboardPage({ ctx }) {
   const { t, lang, user, token, apiFetch, flash, balance, ops, months, stats, recentPeople, types, biz, profile, bizStatus, approved, bizName, loading, load, search, setSearch, setPage, setShowReceive, describe, dateFmt, timeFmt, hello, firstName, isIn, isOut, pageHeader, onDeposit, onWithdraw, onTransfer, onKyc, onSettings, onSupport, onChangePassword, onLogout } = ctx;
   const [mode, setMode] = useState('in');
   const recent = ops.slice(0, 6);
+  const { hidden, setHidden, setReceipt } = ctx;
+  const skel = loading && ops.length === 0;
+  const today0 = new Date().toLocaleDateString(lang === 'en' ? 'en-US' : 'fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const today = today0.charAt(0).toUpperCase() + today0.slice(1);
+  const spark = (k) => months.slice(-6).map((m) => m[k]);
   return (
     <>
       {pageHeader(
         <>{hello}, {firstName}</>,
-        t('subtitle'),
+        <>{today} · {t('subtitle')}</>,
         <div className="flex items-center gap-2">
           <div className="relative flex-1 sm:w-72">
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: K.muted }} />
-            <input value={search} onChange={(e) => setSearch(e.target.value)}
+            <input id="bp-search" value={search} onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') setPage('activity'); }}
-              placeholder={t('search')} className="w-full h-11 pl-10 pr-3 rounded-full border text-sm outline-none focus:ring-2"
-              style={{ borderColor: K.border, background: K.card }} />
+              placeholder={t('search')} className="w-full h-11 pl-10 pr-10 rounded-full border text-sm outline-none focus:ring-2"
+              style={{ borderColor: K.border, background: K.card, color: K.ink }} />
+            <kbd className="hidden lg:flex absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md border text-[11px] font-semibold items-center justify-center" style={{ borderColor: K.border, color: K.muted }}>/</kbd>
           </div>
           <button onClick={load} className="w-11 h-11 rounded-full border flex items-center justify-center shrink-0" style={{ borderColor: K.border, background: K.card }} aria-label="refresh">
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
@@ -335,9 +478,12 @@ function DashboardPage({ ctx }) {
                   <p className="text-sm font-semibold">{t('wallet')}</p>
                   <p className="text-[11px] opacity-70">{t('wallet_sub')}</p>
                 </div>
+                <button onClick={() => setHidden(!hidden)} className="w-9 h-9 rounded-full flex items-center justify-center transition hover:bg-white/20" style={{ background: 'rgba(255,255,255,.1)' }} title={hidden ? t('show_balance') : t('hide_balance')} aria-label={hidden ? t('show_balance') : t('hide_balance')}>
+                  {hidden ? <Eye size={16} /> : <EyeOff size={16} />}
+                </button>
               </div>
-              <p className="relative text-[30px] font-bold mt-6 tracking-tight tabular-nums">{fmt(balance)} <span className="text-base font-semibold opacity-70">HTG</span></p>
-              {usd(balance) && <p className="relative text-sm font-semibold opacity-80 tabular-nums">≈ {usd(balance)} $ US</p>}
+              <p className="relative mt-5">{skel ? <Skel w={180} h={34} r={10} className="bp-skel-dark" /> : <Money value={balance} hidden={hidden} lang={lang} />}</p>
+              {usd(balance) && !skel && <p className="relative mt-1"><span className="inline-flex items-center h-6 px-2.5 rounded-full text-xs font-semibold tabular-nums" style={{ background: 'rgba(255,255,255,.12)' }}>≈ {hidden ? '•••' : usd(balance)} $ US</span></p>}
               <div className="relative mt-2 flex items-center gap-2 text-xs">
                 <BizStatusBadge status={bizStatus} t={t} />
               </div>
@@ -357,17 +503,18 @@ function DashboardPage({ ctx }) {
             <div className="md:col-span-7 grid grid-cols-2 gap-4">
               {[
                 // Ikòn nan stil sit la: kare an gradyan + ikòn blan (koulè tèm kont lan pou balans lan).
-                { label: t('balance'), value: balance, icon: Wallet, tone: 'brand', pct: undefined, foot: user?.clientId },
-                { label: t('money_in'), value: stats.inCur, icon: ArrowDownLeft, tone: 'mint', pct: stats.inPct },
-                { label: t('money_out'), value: stats.outCur, icon: ArrowUpRight, tone: 'rose', pct: stats.outPct },
+                { label: t('balance'), value: balance, icon: Wallet, tone: 'brand', pct: undefined, foot: user?.clientId, mask: true },
+                { label: t('money_in'), value: stats.inCur, icon: ArrowDownLeft, tone: 'mint', pct: stats.inPct, spark: spark('in'), color: '#12976B' },
+                { label: t('money_out'), value: stats.outCur, icon: ArrowUpRight, tone: 'rose', pct: stats.outPct, spark: spark('out'), color: '#D6304C' },
                 { label: t('pending'), value: stats.pendingAmount, icon: Clock, tone: 'amber', foot: t('pending_sub', { n: stats.pendingCount }) },
               ].map((s) => (
                 <Card key={s.label} className="p-4 flex flex-col">
                   <div className="flex items-center justify-between">
                     <Tile icon={s.icon} tone={s.tone} size={42} />
+                    {s.spark && !skel && <Spark values={s.spark} color={s.color} />}
                   </div>
                   <p className="text-xs font-medium mt-3" style={{ color: K.muted }}>{s.label}</p>
-                  <p className="text-lg sm:text-xl font-bold tabular-nums mt-0.5 truncate">{fmt(s.value)} <span className="text-xs font-semibold" style={{ color: K.muted }}>HTG</span></p>
+                  <p className="mt-0.5 truncate">{skel ? <Skel w="70%" h={24} /> : <Money value={s.value} hidden={hidden && s.mask} lang={lang} big="text-lg sm:text-xl" curCls="text-xs" />}</p>
                   <div className="mt-auto pt-2 flex items-center gap-1.5 text-[11px]" style={{ color: K.muted }}>
                     {s.pct !== undefined ? (<>{s.pct === null ? <span>—</span> : <Pct value={s.pct} />}<span className="truncate">{t('vs_prev')}</span></>) : <span className="truncate">{s.foot}</span>}
                   </div>
@@ -390,7 +537,9 @@ function DashboardPage({ ctx }) {
                 ))}
               </div>
             </div>
-            <CashFlowChart months={months} mode={mode} t={t} />
+            {skel ? (
+              <div className="flex items-end gap-2 h-[230px] pt-6">{[30, 45, 25, 60, 40, 55, 35, 70, 50, 65, 45, 80].map((h, i) => <Skel key={i} w="100%" h={`${h}%`} r={8} />)}</div>
+            ) : <CashFlowChart months={months} mode={mode} t={t} />}
           </Card>
 
           {/* Dènye aktivite */}
@@ -401,26 +550,35 @@ function DashboardPage({ ctx }) {
                 {t('f_all')} <ChevronRight size={16} />
               </button>
             </div>
-            {recent.length === 0 ? (
-              <p className="text-sm py-8 text-center" style={{ color: K.muted }}>{loading ? '…' : t('no_results')}</p>
-            ) : (
-              <div className="divide-y" style={{ borderColor: K.border }}>
-                {recent.map((o) => {
-                  const d = describe(o);
-                  const plus = o.kind === 'deposit' || o.kind === 'in';
-                  return (
-                    <div key={o.kind + o.id} className="flex items-center gap-3 py-3">
-                      <OpIcon kind={o.kind} method={o.method} />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold truncate">{d.title}</p>
-                        <p className="text-xs truncate" style={{ color: K.muted }}>{d.sub} • {dateFmt(o.date)}</p>
-                      </div>
-                      <div className="hidden sm:block"><StatusPill status={o.status} t={t} /></div>
-                      <p className="text-sm font-bold tabular-nums text-right w-32" style={{ color: plus ? K.mint : K.ink }}>{plus ? '+' : '−'}{htg(o.amount)}</p>
-                    </div>
-                  );
-                })}
+            {skel ? (
+              <div className="space-y-4 py-2">
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="flex items-center gap-3"><Skel w={36} h={36} r={12} /><div className="flex-1 space-y-2"><Skel w="40%" h={12} /><Skel w="25%" h={10} /></div><Skel w={90} h={14} /></div>
+                ))}
               </div>
+            ) : recent.length === 0 ? (
+              <p className="text-sm py-8 text-center" style={{ color: K.muted }}>{t('no_results')}</p>
+            ) : (
+              groupByDay(recent, t, lang).map((g) => (
+                <div key={g.label}>
+                  <p className="text-[11px] font-bold uppercase tracking-wider pt-3 pb-1" style={{ color: K.muted }}>{g.label}</p>
+                  {g.rows.map((o) => {
+                    const d = describe(o);
+                    const plus = o.kind === 'deposit' || o.kind === 'in';
+                    return (
+                      <button key={o.kind + o.id} onClick={() => setReceipt(o)} className="w-full text-left flex items-center gap-3 py-2.5 px-2 -mx-2 rounded-xl transition bp-row">
+                        <OpIcon kind={o.kind} method={o.method} />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-semibold truncate">{d.title}</p>
+                          <p className="text-xs truncate" style={{ color: K.muted }}>{d.sub} • {timeFmt(o.date)}</p>
+                        </div>
+                        <div className="hidden sm:block"><StatusPill status={o.status} t={t} /></div>
+                        <p className="text-sm font-bold tabular-nums text-right w-32" style={{ color: plus ? K.mint : K.ink }}>{plus ? '+' : '−'}{htg(o.amount)}</p>
+                      </button>
+                    );
+                  })}
+                </div>
+              ))
             )}
           </Card>
         </div>
@@ -436,7 +594,9 @@ function DashboardPage({ ctx }) {
               <button onClick={onTransfer} className="w-9 h-9 rounded-full flex items-center justify-center" style={{ background: K.skySoft, color: K.navy }}><Plus size={17} /></button>
             </div>
             <div className="flex gap-3 mt-4 overflow-x-auto pb-1">
-              {recentPeople.length === 0 ? (
+              {skel ? (
+                [0, 1, 2].map((i) => <div key={i} className="flex flex-col items-center gap-1.5 w-16"><Skel w={48} h={48} r={24} /><Skel w={36} h={8} /></div>)
+              ) : recentPeople.length === 0 ? (
                 <div className="flex items-center gap-3 py-1"><Tile icon={Send} size={42} /><p className="text-xs" style={{ color: K.muted }}>{t('quick_send_empty')}</p></div>
               ) : recentPeople.map((p) => (
                 <button key={p.party} onClick={onTransfer} className="flex flex-col items-center gap-1.5 w-16 shrink-0">
@@ -462,8 +622,11 @@ function DashboardPage({ ctx }) {
               <h2 className="text-base font-bold">{t('nav_card')}</h2>
               <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full" style={{ background: K.skySoft, color: K.navy }}>{t('card_soon')}</span>
             </div>
-            <BizCard variant={ctx.theme.card} name={bizName} />
-            <div className="grid grid-cols-2 gap-2 mt-4">
+            <BizCard variant={ctx.theme.card} name={bizName} reveal={ctx.cardReveal} />
+            <button onClick={ctx.toggleCard} className="mt-3 w-full h-9 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border" style={{ borderColor: K.border, color: K.navy }}>
+              {ctx.cardReveal ? <EyeOff size={14} /> : <Eye size={14} />}{ctx.cardReveal ? t('card_hide') : t('card_show')}
+            </button>
+            <div className="grid grid-cols-2 gap-2 mt-2">
               <button onClick={onDeposit} className="h-10 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 text-white" style={{ background: K.navy }}><Plus size={15} />{t('deposit')}</button>
               <button onClick={onTransfer} className="h-10 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 border" style={{ borderColor: K.border }}><Send size={15} />{t('transfer')}</button>
             </div>
@@ -481,7 +644,7 @@ function DashboardPage({ ctx }) {
           </Card>
 
           <div className="rounded-3xl p-5 relative overflow-hidden" style={{ background: bizStatus === 'approved' ? K.mintSoft : K.skySoft }}>
-            <div aria-hidden="true" className="absolute -right-6 -top-6 w-28 h-28 rounded-full flex items-center justify-center" style={{ background: 'rgba(255,255,255,.55)' }}>
+            <div aria-hidden="true" className="absolute -right-6 -top-6 w-28 h-28 rounded-full flex items-center justify-center" style={{ background: K.isDark ? 'rgba(255,255,255,.05)' : 'rgba(255,255,255,.55)' }}>
               {bizStatus === 'approved' ? <ShieldCheck size={40} color={K.mint} strokeWidth={1.6} /> : <Lock size={38} color={K.navy} strokeWidth={1.6} />}
             </div>
             <div className="flex items-center gap-2">
@@ -491,6 +654,26 @@ function DashboardPage({ ctx }) {
                 <BizStatusBadge status={bizStatus} t={t} />
               </div>
             </div>
+            {(() => {
+              const steps = personal
+                ? [[t('ps_account'), true], [t('ps_email'), !!user?.email], [t('ps_id_sent'), bizStatus !== 'draft'], [t('ps_id_ok'), bizStatus === 'approved']]
+                : [[t('ps_info'), bizStatus !== 'draft'], [t('ps_docs'), bizStatus !== 'draft'], [t('ps_review'), bizStatus === 'approved' || bizStatus === 'submitted'], [t('ps_ok'), bizStatus === 'approved']];
+              const done = steps.filter((x) => x[1]).length;
+              const pct = Math.round((done / steps.length) * 100);
+              return (
+                <div className="mt-4">
+                  <div className="flex items-center justify-between text-xs font-semibold"><span>{t('ps_progress', { p: pct })}</span><span style={{ color: K.muted }}>{done}/{steps.length}</span></div>
+                  <div className="h-2 rounded-full mt-1.5 overflow-hidden" style={{ background: K.isDark ? 'rgba(255,255,255,.08)' : 'rgba(11,27,51,.08)' }}><div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: pct === 100 ? K.mint : K.navy }} /></div>
+                  <ul className="mt-3 space-y-1.5">
+                    {steps.map(([label, ok]) => (
+                      <li key={label} className="flex items-center gap-2 text-xs" style={{ color: ok ? K.ink : K.muted }}>
+                        {ok ? <CheckCircle2 size={15} color={K.mint} /> : <Circle size={15} />}{label}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })()}
             <p className="text-sm mt-3 pr-16" style={{ color: K.ink }}>
               {personal
                 ? (bizStatus === 'approved' ? t('plan_active', { d: fmt(types?.caps?.personal?.daily ?? 80000), m: fmt(types?.caps?.personal?.monthly ?? 500000) }) : bizStatus === 'submitted' ? t('plan_review') : t('plan_todo'))
@@ -622,9 +805,9 @@ function ActivityPage({ ctx }) {
           <div className="flex gap-2">
             <div className="relative flex-1 lg:w-60">
               <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: K.muted }} />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('search')} className="w-full h-10 pl-9 pr-3 rounded-xl border text-sm outline-none" style={{ borderColor: K.border }} />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('search')} className="w-full h-10 pl-9 pr-3 rounded-xl border text-sm outline-none" style={{ borderColor: K.border, background: K.card, color: K.ink }} />
             </div>
-            <select value={period} onChange={(e) => setPeriod(Number(e.target.value))} className="h-10 px-3 rounded-xl border text-sm font-medium bg-white" style={{ borderColor: K.border }}>
+            <select value={period} onChange={(e) => setPeriod(Number(e.target.value))} className="h-10 px-3 rounded-xl border text-sm font-medium" style={{ borderColor: K.border, background: K.card, color: K.ink }}>
               <option value={30}>{t('p_30')}</option>
               <option value={90}>{t('p_90')}</option>
               <option value={365}>{t('p_365')}</option>
@@ -643,35 +826,40 @@ function ActivityPage({ ctx }) {
                   <tr className="text-left text-xs" style={{ color: K.muted }}>
                     <th className="font-semibold py-2.5 px-2">{t('col_desc')}</th>
                     <th className="font-semibold py-2.5 px-2">{t('col_party')}</th>
-                    <th className="font-semibold py-2.5 px-2">{t('col_date')}</th>
+                    <th className="font-semibold py-2.5 px-2">{t('col_time')}</th>
                     <th className="font-semibold py-2.5 px-2">{t('col_status')}</th>
                     <th className="font-semibold py-2.5 px-2 text-right">{t('col_amount')}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((o) => {
+                  {groupByDay(rows, t, lang).map((g) => (<React.Fragment key={g.label}>
+                  <tr><td colSpan={5} className="pt-5 pb-1.5 px-2 text-[11px] font-bold uppercase tracking-wider" style={{ color: K.muted }}>{g.label}</td></tr>
+                  {g.rows.map((o) => {
                     const d = describe(o);
                     const plus = o.kind === 'deposit' || o.kind === 'in';
                     return (
-                      <tr key={o.kind + o.id} className="border-t" style={{ borderColor: K.border }}>
+                      <tr key={o.kind + o.id} onClick={() => ctx.setReceipt(o)} className="border-t cursor-pointer bp-row" style={{ borderColor: K.border }}>
                         <td className="py-3 px-2"><div className="flex items-center gap-3"><OpIcon kind={o.kind} method={o.method} /><span className="font-semibold">{d.title}</span></div></td>
                         <td className="py-3 px-2" style={{ color: K.muted }}>{d.sub}</td>
-                        <td className="py-3 px-2 whitespace-nowrap" style={{ color: K.muted }}>{dateFmt(o.date)} <span className="text-xs">{timeFmt(o.date)}</span></td>
+                        <td className="py-3 px-2 whitespace-nowrap" style={{ color: K.muted }}>{timeFmt(o.date)}</td>
                         <td className="py-3 px-2"><StatusPill status={o.status} t={t} /></td>
                         <td className="py-3 px-2 text-right font-bold tabular-nums whitespace-nowrap" style={{ color: plus ? K.mint : K.ink }}>{plus ? '+' : '−'}{htg(o.amount)}</td>
                       </tr>
                     );
                   })}
+                  </React.Fragment>))}
                 </tbody>
               </table>
             </div>
             {/* Lis (telefòn) */}
-            <div className="md:hidden divide-y" style={{ borderColor: K.border }}>
-              {rows.map((o) => {
+            <div className="md:hidden">
+              {groupByDay(rows, t, lang).map((g) => (<div key={g.label}>
+              <p className="text-[11px] font-bold uppercase tracking-wider pt-4 pb-1" style={{ color: K.muted }}>{g.label}</p>
+              {g.rows.map((o) => {
                 const d = describe(o);
                 const plus = o.kind === 'deposit' || o.kind === 'in';
                 return (
-                  <div key={o.kind + o.id} className="flex items-center gap-3 py-3">
+                  <div key={o.kind + o.id} onClick={() => ctx.setReceipt(o)} className="flex items-center gap-3 py-3 cursor-pointer">
                     <OpIcon kind={o.kind} method={o.method} />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold truncate">{d.title}</p>
@@ -684,6 +872,7 @@ function ActivityPage({ ctx }) {
                   </div>
                 );
               })}
+              </div>))}
             </div>
           </>
         )}
@@ -700,14 +889,20 @@ function CardPage({ ctx }) {
   const caps = { personal: allCaps.personal, business: (isPro ? allCaps.pro : allCaps.business) || allCaps.business };
   return (
     <>
-      {pageHeader(t('card_title'), t('card_sub'))}
+      {pageHeader(t('card_title'), t('card_sub'),
+        <button onClick={ctx.toggleCard} className="h-11 px-4 rounded-full text-sm font-semibold flex items-center gap-2 text-white self-start" style={{ background: K.navy }}>
+          {ctx.cardReveal ? <EyeOff size={16} /> : <Eye size={16} />}{ctx.cardReveal ? t('card_hide') : t('card_show')}
+        </button>)}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-5">
         {[['ocean', 'Basic'], ['world', 'Standard'], ['shield', 'Premium']].map(([v, label]) => (
           <Card key={v} className="p-4">
-            <BizCard variant={v} name={bizName} />
+            <BizCard variant={v} name={bizName} reveal={ctx.cardReveal} />
             <div className="flex items-center justify-between mt-4">
-              <p className="font-bold">{label}</p>
-              <span className="text-[11px] font-semibold px-2 py-1 rounded-full" style={{ background: K.amberSoft, color: K.amber }}>{t('card_soon')}</span>
+              <div>
+                <p className="font-bold">{label}</p>
+                <p className="text-xs" style={{ color: K.muted }}>{v === 'shield' ? 'Mastercard' : 'Visa'}</p>
+              </div>
+              <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full" style={{ background: K.skySoft, color: K.navy }}>{t('card_soon')}</span>
             </div>
           </Card>
         ))}
@@ -1207,7 +1402,24 @@ export default function BusinessApp({
   useEffect(() => { onMode?.(mode); }, [mode]); // App.jsx aplike menm koulè yo sou lòt ekran yo
   // Aplike tèm kont lan (K se palèt tout paj yo itilize).
   const theme = THEMES[mode];
-  Object.assign(K, { navy: theme.navy, navyDeep: theme.navyDeep, sky: theme.sky, skySoft: theme.skySoft, bg: theme.bg });
+  // Mòd fonse: chwa kliyan an (memorize), sinon menm jan ak òdinatè a.
+  const [dark, setDarkState] = useState(() => {
+    try { const v = localStorage.getItem('bp_theme'); if (v) return v === 'dark'; } catch { /* */ }
+    return typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+  });
+  const setDark = (v) => { setDarkState(v); try { localStorage.setItem('bp_theme', v ? 'dark' : 'light'); } catch { /* */ } };
+  Object.assign(K, dark ? DARK : LIGHT, { navy: theme.navy, navyDeep: theme.navyDeep, sky: theme.sky, skySoft: dark ? '#17284A' : theme.skySoft, bg: dark ? DARK.bg : theme.bg });
+  // Sou fon fonse, ble nwit la vin twò fonse pou tèks → yon ble pi klè.
+  if (dark) Object.assign(K, { navy: mode === 'pro' ? '#D9A443' : '#4A82D6', isDark: true }); else K.isDark = false;
+  // Kache balans lan (memorize sou òdinatè sa a).
+  const [hidden, setHiddenState] = useState(() => { try { return localStorage.getItem('bp_hide_balance') === '1'; } catch { return false; } });
+  const setHidden = (v) => { setHiddenState(v); try { localStorage.setItem('bp_hide_balance', v ? '1' : '0'); } catch { /* */ } };
+  const [receipt, setReceipt] = useState(null);
+  const [cardReveal, setCardReveal] = useState(false);
+  const [cardGate, setCardGate] = useState(false);
+  const [showKeys, setShowKeys] = useState(false);
+  const toggleCard = () => (cardReveal ? setCardReveal(false) : setCardGate(true));
+  useEffect(() => { if (!cardReveal) return undefined; const id = setTimeout(() => setCardReveal(false), 30000); return () => clearTimeout(id); }, [cardReveal]);
   const t = useMemo(() => {
     const base = makeT(lang);
     return (key, vars) => { const k = `${mode}:${key}`; const v = base(k, vars); return v !== k ? v : base(key, vars); };
@@ -1272,6 +1484,32 @@ export default function BusinessApp({
   }
 
   useEffect(() => { load(); /* eslint-disable-next-line */ }, [token]);
+
+  // Rakousi klavye (sèlman sou paj tablo bò yo, pa lè w ap tape nan yon chan).
+  useEffect(() => {
+    if (shell) return undefined;
+    const onKey = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const el = document.activeElement;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) {
+        if (e.key === 'Escape') el.blur();
+        return;
+      }
+      if (receipt || cardGate || showReceive) return;
+      // Pa janm reyaji pandan ekran PIN lan oswa yon lòt fenèt ouvè.
+      if (document.querySelector('[data-bp-modal], [role="dialog"]')) return;
+      const k = e.key.toLowerCase();
+      if (k === '/') { e.preventDefault(); if (page !== 'dashboard') setPage('dashboard'); setTimeout(() => document.getElementById('bp-search')?.focus(), 50); }
+      else if (k === 'd') onDeposit?.();
+      else if (k === 'r') onWithdraw?.();
+      else if (k === 't') onTransfer?.();
+      else if (k === 'h') setHidden(!hidden);
+      else if (k === '?') setShowKeys(true);
+      else if (['1', '2', '3', '4', '5'].includes(k)) setPage(['dashboard', 'analytics', 'activity', 'card', 'account'][Number(k) - 1]);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
   useEffect(() => { window.scrollTo?.(0, 0); }, [page, shell]);
 
   // ---------- Kalkil ----------
@@ -1353,9 +1591,11 @@ export default function BusinessApp({
 
   // ---------- Ba anwo ----------
   const topBar = (
-    <header className="sticky top-0 z-40 border-b backdrop-blur" style={{ background: 'rgba(255,255,255,.92)', borderColor: K.border }}>
+    <header className="sticky top-0 z-40 border-b backdrop-blur" style={{ background: dark ? 'rgba(17,26,43,.92)' : 'rgba(255,255,255,.92)', borderColor: K.border }}>
       <div className="max-w-[1440px] mx-auto px-4 lg:px-6 h-16 flex items-center gap-3">
-        <img src="/brand/logo-full.png" alt="BLICPay" className="h-8 w-auto" />
+        {dark ? (
+          <span className="flex items-center gap-2"><img src="/brand/logo-symbol.png" alt="" className="h-8 w-auto" /><span className="text-[19px] font-extrabold tracking-tight" style={{ color: '#fff' }}>BLIC<span style={{ color: '#5FD3F5' }}>Pay</span></span></span>
+        ) : <img src="/brand/logo-full.png" alt="BLICPay" className="h-8 w-auto" />}
         <span className="hidden sm:inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-xs font-bold"
           style={mode === 'personal' ? { background: K.skySoft, color: K.navy } : mode === 'pro' ? { background: 'linear-gradient(135deg,#FFC85A,#E8901C)', color: '#2A1A00' } : { background: K.navy, color: '#fff' }}>
           {mode === 'personal' ? <User size={13} /> : mode === 'pro' ? <BadgeCheck size={13} /> : <Building2 size={13} />}
@@ -1406,6 +1646,9 @@ export default function BusinessApp({
               </div>
             )}
           </div>
+          <button onClick={() => setDark(!dark)} className="w-10 h-10 rounded-full border flex items-center justify-center" style={{ borderColor: K.border }} title={dark ? t('theme_light') : t('theme_dark')} aria-label={dark ? t('theme_light') : t('theme_dark')}>
+            {dark ? <Sun size={17} /> : <Moon size={17} />}
+          </button>
           <button onClick={onSettings} className="hidden sm:flex w-10 h-10 rounded-full border items-center justify-center" style={{ borderColor: K.border }} aria-label={t('settings')}>
             <Settings size={17} />
           </button>
@@ -1428,12 +1671,13 @@ export default function BusinessApp({
                   [Settings, t('settings'), onSettings],
                   [Lock, t('change_password'), onChangePassword],
                   [HelpCircle, t('support'), onSupport],
+                  ...(shell ? [] : [[Keyboard, t('keys_title'), () => setShowKeys(true)]]),
                 ].map(([Icon, label, fn]) => (
-                  <button key={label} onClick={() => { setMenuOpen(false); fn?.(); }} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium hover:bg-slate-50">
+                  <button key={label} onClick={() => { setMenuOpen(false); fn?.(); }} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium bp-row">
                     <Icon size={16} style={{ color: K.muted }} />{label}
                   </button>
                 ))}
-                <button onClick={onLogout} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold hover:bg-red-50" style={{ color: K.danger }}>
+                <button onClick={onLogout} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold bp-row" style={{ color: K.danger }}>
                   <LogOut size={16} />{t('logout')}
                 </button>
               </div>
@@ -1492,11 +1736,17 @@ export default function BusinessApp({
 
 
 
-  const ctx = { personal, mode, theme, usd, verified, kycPending, t, lang, user, token, apiFetch, flash, balance, ops, months, stats, recentPeople, types, biz, profile, bizStatus, approved, bizName, loading, load, search, setSearch, setPage, setShowReceive, describe, dateFmt, timeFmt, hello, firstName, isIn, isOut, pageHeader, onDeposit, onWithdraw, onTransfer, onKyc, onSettings, onSupport, onChangePassword, onLogout, onServices };
+  const ctx = { hidden, setHidden, setReceipt, cardReveal, toggleCard, dark, personal, mode, theme, usd, verified, kycPending, t, lang, user, token, apiFetch, flash, balance, ops, months, stats, recentPeople, types, biz, profile, bizStatus, approved, bizName, loading, load, search, setSearch, setPage, setShowReceive, describe, dateFmt, timeFmt, hello, firstName, isIn, isOut, pageHeader, onDeposit, onWithdraw, onTransfer, onKyc, onSettings, onSupport, onChangePassword, onLogout, onServices };
 
   return (
     <div className="min-h-screen w-full" style={{ background: K.bg, color: K.ink }} onClick={() => { if (menuOpen) setMenuOpen(false); if (langOpen) setLangOpen(false); }}>
-      <style>{`@keyframes bpFloat { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-7px) rotate(2deg); } } .bp-float { animation: bpFloat 5s ease-in-out infinite; } @media (prefers-reduced-motion: reduce) { .bp-float { animation: none; } }`}</style>
+      <style>{`
+        @keyframes bpShimmer { 0% { background-position: -200px 0; } 100% { background-position: 200px 0; } }
+        .bp-skel { background: linear-gradient(90deg, ${K.border} 0%, ${dark ? '#24324D' : '#F3F6FA'} 50%, ${K.border} 100%); background-size: 400px 100%; animation: bpShimmer 1.2s ease-in-out infinite; }
+        .bp-skel-dark { background: linear-gradient(90deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.22) 50%, rgba(255,255,255,.10) 100%); background-size: 400px 100%; }
+        .bp-row:hover { background: ${K.hover}; }
+        @media (prefers-reduced-motion: reduce) { .bp-skel { animation: none; } }
+      `}</style>
       {topBar}
       <div className="max-w-[1440px] mx-auto flex">
         {sideRail}
@@ -1511,6 +1761,21 @@ export default function BusinessApp({
       </div>
       {bottomNav}
       {showReceive && <ReceiveModal ctx={ctx} />}
+      {receipt && <ReceiptModal ctx={ctx} op={receipt} onClose={() => setReceipt(null)} />}
+      {cardGate && <PinGate ctx={ctx} onClose={() => setCardGate(false)} onOk={() => { setCardGate(false); setCardReveal(true); }} />}
+      {showKeys && (
+        <Modal onClose={() => setShowKeys(false)} width="max-w-sm">
+          <p className="text-lg font-bold flex items-center gap-2"><Keyboard size={18} />{t('keys_title')}</p>
+          <div className="mt-4 space-y-2">
+            {[['/', t('k_search')], ['D', t('deposit')], ['R', t('withdraw')], ['T', t('transfer')], ['H', t('k_hide')], ['1 – 5', t('k_pages')], ['?', t('keys_title')]].map(([k, label]) => (
+              <div key={k} className="flex items-center justify-between text-sm">
+                <span>{label}</span>
+                <kbd className="min-w-[28px] h-7 px-2 rounded-lg border text-xs font-bold flex items-center justify-center" style={{ borderColor: K.border, background: K.bg }}>{k}</kbd>
+              </div>
+            ))}
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }
