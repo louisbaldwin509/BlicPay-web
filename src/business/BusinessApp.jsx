@@ -37,7 +37,7 @@ const K = {
 //  - Antrepriz: nwa premium + syan — kat Premium
 export const THEMES = {
   // (3d: imaj 3D pou chak kalite kont — /public/3d, Fluent Emoji MIT)
-  personal: { hero: 'money_bag', plan: 'shield', navy: '#1B6FD0', navyDeep: '#0D4A9E', sky: '#3CC4F0', skySoft: '#E7F4FE', bg: '#F1F6FC', label: ['Pèsonèl', 'Personnel', 'Personal'], card: 'ocean' },
+  personal: { hero: 'money_bag', plan: 'shield', navy: '#143A73', navyDeep: '#0B1B33', sky: '#2FC4F0', skySoft: '#E9F0FA', bg: '#F2F4F8', label: ['Pèsonèl', 'Personnel', 'Personal'], card: 'ocean' },
   pro: { hero: 'shopping_bags', plan: 'crown', navy: '#22304A', navyDeep: '#131A29', sky: '#F2A93B', skySoft: '#FCF1DE', bg: '#F7F5F0', label: ['Pwo', 'Pro', 'Pro'], card: 'world' },
   company: { hero: 'office_building', plan: 'gem_stone', navy: '#101828', navyDeep: '#05080F', sky: '#2EC5E8', skySoft: '#E6F3F7', bg: '#F1F3F6', label: ['Antrepriz', 'Entreprise', 'Business'], card: 'shield' },
 };
@@ -269,25 +269,34 @@ function BizCard({ variant = 'shield', name, number = '**** **** **** ****', sma
 // Konpozan prensipal
 // ---------------------------------------------------------------------------
 
+// Ikòn: kare ak koulè dous (fon klè + ikòn koulè) — stil sobre, pwofesyonèl.
 const TILE_TONES = {
-  mint: ['#34D399', '#0F8F6B'], rose: ['#FB7185', '#D6304C'], amber: ['#FFC85A', '#E8901C'],
-  violet: ['#A78BFA', '#6D28D9'], slate: ['#94A3B8', '#475569'],
+  mint: ['#E7F6EF', '#12976B'], rose: ['#FDECEF', '#D6304C'], amber: ['#FEF4E2', '#C77A12'],
+  violet: ['#F1ECFE', '#6D28D9'], slate: ['#EEF1F5', '#475569'],
 };
-// Ikòn "pro": kare an gradyan + ikòn blan (menm stil ak estatistik yo).
 function Tile({ icon: Icon, tone = 'brand', size = 36 }) {
-  const [a, b] = tone === 'brand' ? [K.sky, K.navy] : TILE_TONES[tone] || TILE_TONES.slate;
+  const [bg, fg] = tone === 'brand' ? [K.skySoft, K.navy] : TILE_TONES[tone] || TILE_TONES.slate;
   return (
-    <span className="inline-flex items-center justify-center shrink-0 text-white"
-      style={{ width: size, height: size, borderRadius: Math.round(size * 0.32), background: `linear-gradient(135deg, ${a}, ${b})`, boxShadow: `0 6px 14px -8px ${b}` }}>
-      <Icon size={Math.round(size * 0.47)} strokeWidth={2.2} />
+    <span className="inline-flex items-center justify-center shrink-0"
+      style={{ width: size, height: size, borderRadius: Math.round(size * 0.32), background: bg, color: fg }}>
+      <Icon size={Math.round(size * 0.47)} strokeWidth={2.1} />
     </span>
   );
 }
 
-// Imaj 3D (ak animasyon flote).
-function Img3D({ name, size = 40, className = '', style }) {
-  return <img src={`/3d/${name}.png`} alt="" aria-hidden="true" draggable="false" className={`select-none pointer-events-none ${className}`} style={{ width: size, height: size, ...style }} />;
+// Dekorasyon kat fonse yo: senbòl BLICPay an filigràn + sèk fen (ranplase imaj 3D yo).
+function BrandDeco({ size = 170, style }) {
+  return (
+    <div aria-hidden="true" className="absolute pointer-events-none select-none" style={{ width: size, height: size, ...style }}>
+      <div className="absolute inset-0 rounded-full" style={{ border: '1px solid rgba(255,255,255,.10)' }} />
+      <div className="absolute rounded-full" style={{ inset: size * 0.16, border: '1px solid rgba(255,255,255,.14)' }} />
+      <div className="absolute rounded-full flex items-center justify-center" style={{ inset: size * 0.32, background: 'rgba(255,255,255,.08)' }}>
+        <img src="/brand/logo-symbol.png" alt="" draggable="false" style={{ width: '62%', height: '62%', objectFit: 'contain', opacity: 0.9 }} />
+      </div>
+    </div>
+  );
 }
+
 
 function DashboardPage({ ctx }) {
   const { personal, usd, theme } = ctx;
@@ -297,7 +306,7 @@ function DashboardPage({ ctx }) {
   return (
     <>
       {pageHeader(
-        <>{hello}, {firstName} <span className="inline-block">👋</span></>,
+        <>{hello}, {firstName}</>,
         t('subtitle'),
         <div className="flex items-center gap-2">
           <div className="relative flex-1 sm:w-72">
@@ -318,9 +327,9 @@ function DashboardPage({ ctx }) {
         <div className="lg:col-span-8 space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
             {/* Pòtfèy */}
-            <div className="md:col-span-5 rounded-3xl p-5 text-white relative overflow-hidden" style={{ background: `linear-gradient(145deg, ${K.navy} 0%, ${K.navyDeep} 100%)` }}>
-              <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full opacity-20" style={{ background: K.sky }} />
-              <Img3D name={theme.hero} size={118} className="absolute right-2 top-12 bp-float" style={{ filter: 'drop-shadow(0 18px 22px rgba(0,0,0,.35))' }} />
+            <div className="md:col-span-5 rounded-3xl p-5 text-white relative overflow-hidden" style={{ background: `linear-gradient(145deg, ${K.navy} 0%, ${K.navyDeep} 100%)`, boxShadow: `0 20px 40px -24px ${K.navyDeep}` }}>
+              <div className="absolute -right-16 -top-20 w-56 h-56 rounded-full" style={{ background: `radial-gradient(circle, ${K.sky}33 0%, transparent 70%)` }} />
+              <BrandDeco size={150} style={{ right: -28, top: 26 }} />
               <div className="relative flex items-start justify-between">
                 <div>
                   <p className="text-sm font-semibold">{t('wallet')}</p>
@@ -332,12 +341,12 @@ function DashboardPage({ ctx }) {
               <div className="relative mt-2 flex items-center gap-2 text-xs">
                 <BizStatusBadge status={bizStatus} t={t} />
               </div>
-              <button onClick={onDeposit} className="relative mt-5 w-full h-11 rounded-2xl text-sm font-bold flex items-center justify-center gap-2" style={{ background: K.sky, color: K.navyDeep }}>
+              <button onClick={onDeposit} className="relative mt-5 w-full h-11 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 transition hover:opacity-95" style={{ background: '#fff', color: K.navyDeep }}>
                 <Plus size={17} />{t('add_funds')}
               </button>
               <div className={`relative grid ${ctx.onServices ? 'grid-cols-4' : 'grid-cols-3'} gap-2 mt-3`}>
                 {[[ArrowDownLeft, t('deposit'), onDeposit], [ArrowUpRight, t('withdraw'), onWithdraw], [Send, t('transfer'), onTransfer], ...(ctx.onServices ? [[Smartphone, { ht: 'Sèvis', fr: 'Services', en: 'Services' }[lang] || 'Services', ctx.onServices]] : [])].map(([Icon, label, fn]) => (
-                  <button key={label} onClick={fn} className="rounded-2xl py-2.5 flex flex-col items-center gap-1 text-[11px] font-semibold" style={{ background: 'rgba(255,255,255,.1)' }}>
+                  <button key={label} onClick={fn} className="rounded-2xl py-2.5 flex flex-col items-center gap-1 text-[11px] font-semibold transition hover:bg-white/20" style={{ background: 'rgba(255,255,255,.1)', border: '1px solid rgba(255,255,255,.12)' }}>
                     <Icon size={16} />{label}
                   </button>
                 ))}
@@ -348,15 +357,14 @@ function DashboardPage({ ctx }) {
             <div className="md:col-span-7 grid grid-cols-2 gap-4">
               {[
                 // Ikòn nan stil sit la: kare an gradyan + ikòn blan (koulè tèm kont lan pou balans lan).
-                { label: t('balance'), value: balance, icon: Wallet, grad: `linear-gradient(135deg, ${K.sky}, ${K.navy})`, glow: K.navy, pct: undefined, foot: user?.clientId },
-                { label: t('money_in'), value: stats.inCur, icon: ArrowDownLeft, grad: 'linear-gradient(135deg, #34D399, #0F8F6B)', glow: '#0F8F6B', pct: stats.inPct },
-                { label: t('money_out'), value: stats.outCur, icon: ArrowUpRight, grad: 'linear-gradient(135deg, #FB7185, #D6304C)', glow: '#D6304C', pct: stats.outPct },
-                { label: t('pending'), value: stats.pendingAmount, icon: Clock, grad: 'linear-gradient(135deg, #FFC85A, #E8901C)', glow: '#E8901C', foot: t('pending_sub', { n: stats.pendingCount }) },
+                { label: t('balance'), value: balance, icon: Wallet, tone: 'brand', pct: undefined, foot: user?.clientId },
+                { label: t('money_in'), value: stats.inCur, icon: ArrowDownLeft, tone: 'mint', pct: stats.inPct },
+                { label: t('money_out'), value: stats.outCur, icon: ArrowUpRight, tone: 'rose', pct: stats.outPct },
+                { label: t('pending'), value: stats.pendingAmount, icon: Clock, tone: 'amber', foot: t('pending_sub', { n: stats.pendingCount }) },
               ].map((s) => (
                 <Card key={s.label} className="p-4 flex flex-col">
                   <div className="flex items-center justify-between">
-                    <span className="w-11 h-11 rounded-2xl flex items-center justify-center text-white" style={{ background: s.grad, boxShadow: `0 8px 16px -8px ${s.glow}` }}><s.icon size={20} strokeWidth={2.2} /></span>
-                    <MoreHorizontal size={16} style={{ color: K.muted }} />
+                    <Tile icon={s.icon} tone={s.tone} size={42} />
                   </div>
                   <p className="text-xs font-medium mt-3" style={{ color: K.muted }}>{s.label}</p>
                   <p className="text-lg sm:text-xl font-bold tabular-nums mt-0.5 truncate">{fmt(s.value)} <span className="text-xs font-semibold" style={{ color: K.muted }}>HTG</span></p>
@@ -429,7 +437,7 @@ function DashboardPage({ ctx }) {
             </div>
             <div className="flex gap-3 mt-4 overflow-x-auto pb-1">
               {recentPeople.length === 0 ? (
-                <div className="flex items-center gap-3 py-1"><Img3D name="envelope_with_arrow" size={44} /><p className="text-xs" style={{ color: K.muted }}>{t('quick_send_empty')}</p></div>
+                <div className="flex items-center gap-3 py-1"><Tile icon={Send} size={42} /><p className="text-xs" style={{ color: K.muted }}>{t('quick_send_empty')}</p></div>
               ) : recentPeople.map((p) => (
                 <button key={p.party} onClick={onTransfer} className="flex flex-col items-center gap-1.5 w-16 shrink-0">
                   <span className="w-12 h-12 rounded-full flex items-center justify-center text-sm font-bold" style={{ background: p.partyBiz ? K.navy : K.skySoft, color: p.partyBiz ? '#fff' : K.navy }}>{initials(p.party)}</span>
@@ -439,18 +447,20 @@ function DashboardPage({ ctx }) {
             </div>
           </Card>
 
-          <button onClick={onTransfer} className="w-full text-left rounded-3xl p-5 relative overflow-hidden text-white" style={{ background: `linear-gradient(135deg, ${K.navy} 0%, ${K.navyDeep} 100%)` }}>
-            <div className="absolute -left-8 -bottom-10 w-32 h-32 rounded-full opacity-20" style={{ background: K.sky }} />
-            <Img3D name="rocket" size={92} className="absolute right-2 -top-1 bp-float" style={{ filter: 'drop-shadow(0 14px 18px rgba(0,0,0,.35))' }} />
+          <button onClick={onTransfer} className="w-full text-left rounded-3xl p-5 relative overflow-hidden text-white transition hover:-translate-y-0.5" style={{ background: `linear-gradient(135deg, ${K.navy} 0%, ${K.navyDeep} 100%)` }}>
+            <div className="absolute -left-10 -bottom-14 w-40 h-40 rounded-full" style={{ background: `radial-gradient(circle, ${K.sky}2E 0%, transparent 70%)` }} />
+            <div aria-hidden="true" className="absolute right-5 top-1/2 -translate-y-1/2 w-[72px] h-[72px] rounded-full flex items-center justify-center" style={{ background: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.14)' }}>
+              <span className="w-12 h-12 rounded-full flex items-center justify-center" style={{ background: '#fff', color: K.navyDeep, boxShadow: `0 10px 24px -10px ${K.sky}` }}><Send size={21} strokeWidth={2.2} /></span>
+            </div>
             <p className="relative text-base font-bold pr-24">{t('promo_send_title')}</p>
             <p className="relative text-xs mt-1 opacity-80 pr-24">{t('promo_send_body')}</p>
-            <span className="relative inline-flex items-center gap-1 mt-3 h-8 px-3 rounded-full text-xs font-bold" style={{ background: K.sky, color: K.navyDeep }}>{t('transfer')}<ChevronRight size={14} /></span>
+            <span className="relative inline-flex items-center gap-1 mt-3 h-8 px-3 rounded-full text-xs font-bold" style={{ background: '#fff', color: K.navyDeep }}>{t('transfer')}<ChevronRight size={14} /></span>
           </button>
 
           <Card className="p-5">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-bold">{t('nav_card')}</h2>
-              <span className="text-[11px] font-semibold px-2 py-1 rounded-full" style={{ background: K.amberSoft, color: K.amber }}>{t('card_soon')}</span>
+              <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full" style={{ background: K.skySoft, color: K.navy }}>{t('card_soon')}</span>
             </div>
             <BizCard variant={ctx.theme.card} name={bizName} />
             <div className="grid grid-cols-2 gap-2 mt-4">
@@ -471,7 +481,9 @@ function DashboardPage({ ctx }) {
           </Card>
 
           <div className="rounded-3xl p-5 relative overflow-hidden" style={{ background: bizStatus === 'approved' ? K.mintSoft : K.skySoft }}>
-            <Img3D name={bizStatus === 'approved' ? theme.plan : 'locked'} size={84} className="absolute right-3 top-3 bp-float" style={{ filter: 'drop-shadow(0 12px 14px rgba(0,0,0,.18))' }} />
+            <div aria-hidden="true" className="absolute -right-6 -top-6 w-28 h-28 rounded-full flex items-center justify-center" style={{ background: 'rgba(255,255,255,.55)' }}>
+              {bizStatus === 'approved' ? <ShieldCheck size={40} color={K.mint} strokeWidth={1.6} /> : <Lock size={38} color={K.navy} strokeWidth={1.6} />}
+            </div>
             <div className="flex items-center gap-2">
               <span className="w-9 h-9 rounded-xl flex items-center justify-center text-white" style={{ background: (personal ? bizStatus === 'approved' : approved) ? K.mint : K.navy }}>{(personal ? bizStatus === 'approved' : approved) ? <ShieldCheck size={17} /> : personal ? <User size={17} /> : <Building2 size={17} />}</span>
               <div>
