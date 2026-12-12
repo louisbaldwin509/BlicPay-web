@@ -153,6 +153,7 @@ async function apiFetch(path, { method = 'GET', body, token } = {}) {
     headers: {
       'Content-Type': 'application/json',
       'X-BLIC-Lang': CURRENT_LANG,
+      'X-BLIC-Client': 'web',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(token && method === 'POST' ? { 'Idempotency-Key': idemKey(path, bodyStr) } : {}),
     },
