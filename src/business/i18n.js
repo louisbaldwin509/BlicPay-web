@@ -1,5 +1,17 @@
 // Tèks tablo bò antrepriz la (sit web) — Kreyòl, Fransè, Anglè.
 const D = {
+  dev_title: ['Aparèy konekte', 'Appareils connectés', 'Signed-in devices'],
+  dev_sub: ['Kote kont ou louvri. Retire sa ou pa rekonèt.', 'Où votre compte est ouvert. Retirez ceux que vous ne reconnaissez pas.', 'Where your account is open. Remove any you don’t recognize.'],
+  dev_current: ['Aparèy sa a', 'Cet appareil', 'This device'],
+  dev_last: ['Dènye fwa', 'Dernière activité', 'Last active'],
+  dev_unknown: ['Aparèy san non', 'Appareil sans nom', 'Unnamed device'],
+  dev_bio: ['Face ID / anprent', 'Face ID / empreinte', 'Face ID / fingerprint'],
+  dev_remove: ['Retire', 'Retirer', 'Remove'],
+  dev_confirm: ['Konfime', 'Confirmer', 'Confirm'],
+  dev_confirm_body: ['Aparèy sa a ap dekonekte epi l ap bezwen yon kòd imèl pou retounen. Pou sekirite, tout lòt aparèy yo ap dekonekte tou — sa a ap rete konekte.', 'Cet appareil sera déconnecté et devra fournir un code e-mail pour revenir. Par sécurité, les autres appareils seront aussi déconnectés — celui-ci reste connecté.', 'This device will be signed out and will need an email code to return. For safety, other devices are signed out too — this one stays signed in.'],
+  dev_removed: ['Aparèy la retire.', 'Appareil retiré.', 'Device removed.'],
+  dev_empty: ['Pa gen aparèy anrejistre.', 'Aucun appareil enregistré.', 'No devices recorded.'],
+  dev_hint: ['Ou pa rekonèt yon aparèy? Retire l, epi chanje modpas ou.', 'Un appareil inconnu ? Retirez-le, puis changez votre mot de passe.', 'Don’t recognize a device? Remove it, then change your password.'],
   dc_title: ['Kat jetab', 'Cartes jetables', 'Disposable cards'],
   dc_sub: ['Yon kat vityèl pou yon sèl peman, epi nimewo a detwi.', 'Une carte virtuelle pour un seul paiement, puis le numéro est détruit.', 'A virtual card for one payment, then the number is destroyed.'],
   dc_create_btn: ['Kreye yon kat jetab', 'Créer une carte jetable', 'Create a disposable card'],

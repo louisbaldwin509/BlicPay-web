@@ -209,6 +209,76 @@ function Modal({ onClose, children, width = 'max-w-md' }) {
   );
 }
 
+// Aparèy konekte: lis + retire yon aparèy (sèvè a fèmen lòt sesyon yo epi voye yon nouvo token pou isit la).
+function DevicesModal({ ctx, onClose }) {
+  const { t, token, apiFetch, flash, dateFmt, timeFmt, onToken } = ctx;
+  const [list, setList] = useState(null);
+  const [confirmId, setConfirmId] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const deviceId = (() => { try { return localStorage.getItem('blicpay_device_id') || ''; } catch { return ''; } })();
+  useEffect(() => {
+    let off = false;
+    apiFetch(`/auth/devices?deviceId=${encodeURIComponent(deviceId)}`, { token })
+      .then((r) => { if (!off) setList(r.devices || []); })
+      .catch((e) => { if (!off) { setList([]); flash?.(e.message); } });
+    return () => { off = true; };
+  }, []);
+  const remove = async (id) => {
+    setBusy(true);
+    try {
+      const r = await apiFetch(`/auth/devices/${id}/remove`, { method: 'POST', token, body: { deviceId } });
+      if (r?.token) onToken?.(r.token);
+      setList((l) => (l || []).filter((d) => d.id !== id));
+      setConfirmId(null);
+      flash?.(t('dev_removed'));
+    } catch (e) { flash?.(e.message); } finally { setBusy(false); }
+  };
+  return (
+    <Modal onClose={onClose}>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-bold">{t('dev_title')}</h3>
+          <p className="text-sm mt-1" style={{ color: K.muted }}>{t('dev_sub')}</p>
+        </div>
+        <button onClick={onClose} className="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style={{ background: K.hover }} aria-label="close"><X size={16} /></button>
+      </div>
+      <div className="mt-5 rounded-2xl border overflow-hidden" style={{ borderColor: K.border }}>
+        {list == null ? (
+          <div className="p-4 space-y-3">{[0, 1].map((i) => <div key={i} className="h-12 rounded-xl animate-pulse" style={{ background: K.hover }} />)}</div>
+        ) : list.length === 0 ? (
+          <p className="p-5 text-sm text-center" style={{ color: K.muted }}>{t('dev_empty')}</p>
+        ) : list.map((d, i) => (
+          <div key={d.id} className="p-4" style={{ borderTop: i ? `1px solid ${K.border}` : 'none' }}>
+            <div className="flex items-center gap-3">
+              <Tile icon={/web/i.test(d.label || '') ? LayoutGrid : Smartphone} tone={d.current ? 'mint' : 'brand'} size={40} />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <p className="text-sm font-semibold truncate">{d.label || t('dev_unknown')}</p>
+                  {d.current && <span className="text-[11px] font-bold px-2 py-0.5 rounded-full" style={{ background: K.isDark ? 'rgba(30,158,124,.18)' : '#E7F6EF', color: '#1E9E7C' }}>{t('dev_current')}</span>}
+                </div>
+                <p className="text-xs mt-0.5" style={{ color: K.muted }}>{t('dev_last')} · {dateFmt(new Date(d.lastUsedAt))} {timeFmt(new Date(d.lastUsedAt))}{d.biometric ? ` · ${t('dev_bio')}` : ''}</p>
+              </div>
+              {!d.current && confirmId !== d.id && (
+                <button onClick={() => setConfirmId(d.id)} className="h-9 px-3 rounded-xl text-sm font-semibold" style={{ background: K.isDark ? 'rgba(239,68,68,.15)' : '#FDECEA', color: K.danger }}>{t('dev_remove')}</button>
+              )}
+            </div>
+            {confirmId === d.id && (
+              <div className="mt-3 rounded-xl p-3" style={{ background: K.isDark ? 'rgba(239,68,68,.10)' : '#FFF5F4' }}>
+                <p className="text-xs leading-relaxed">{t('dev_confirm_body')}</p>
+                <div className="mt-3 flex gap-2 justify-end">
+                  <button onClick={() => setConfirmId(null)} className="h-9 px-3 rounded-xl text-sm font-semibold border" style={{ borderColor: K.border }}>{t('cancel')}</button>
+                  <button disabled={busy} onClick={() => remove(d.id)} className="h-9 px-3 rounded-xl text-sm font-bold text-white disabled:opacity-60" style={{ background: K.danger }}>{t('dev_confirm')}</button>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 flex items-center gap-2 text-xs" style={{ color: K.muted }}><ShieldCheck size={15} />{t('dev_hint')}</div>
+    </Modal>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Grafik
 // ---------------------------------------------------------------------------
@@ -1466,7 +1536,7 @@ function AccountPage({ ctx }) {
           </Card>
           <Card className="p-2">
             <p className="text-base font-bold px-3 pt-3 pb-2">{t('security')}</p>
-            {[[Lock, t('change_password'), onChangePassword], [Settings, t('settings'), onSettings], [HelpCircle, t('support'), onSupport]].map(([Icon, label, fn]) => (
+            {[[Lock, t('change_password'), onChangePassword], [Smartphone, t('dev_title'), () => ctx.setShowDevices(true)], [Settings, t('settings'), onSettings], [HelpCircle, t('support'), onSupport]].map(([Icon, label, fn]) => (
               <button key={label} onClick={fn} className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium hover:bg-slate-50">
                 <Icon size={17} style={{ color: K.muted }} /><span className="flex-1 text-left">{label}</span><ChevronRight size={16} style={{ color: K.muted }} />
               </button>
@@ -1530,7 +1600,7 @@ function PersonalAccountPage({ ctx }) {
             <button onClick={() => setShowReceive(true)} className="mt-4 h-11 w-full rounded-xl text-sm font-bold flex items-center justify-center gap-2 text-white" style={{ background: K.navy }}><QrCode size={17} />{t('pa_show_qr')}</button>
           </Card>
           <Card className="p-2">
-            {[[Settings, t('settings'), onSettings, 'slate'], [KeyRound, t('change_password'), onChangePassword, 'violet'], [HelpCircle, t('support'), onSupport, 'amber']].map(([Icon, label, fn, tone]) => (
+            {[[Settings, t('settings'), onSettings, 'slate'], [KeyRound, t('change_password'), onChangePassword, 'violet'], [Smartphone, t('dev_title'), () => ctx.setShowDevices(true), 'brand'], [HelpCircle, t('support'), onSupport, 'amber']].map(([Icon, label, fn, tone]) => (
               <button key={label} onClick={fn} className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold hover:bg-slate-50">
                 <Tile icon={Icon} tone={tone} size={36} />
                 <span className="flex-1 text-left">{label}</span><ChevronRight size={16} style={{ color: K.muted }} />
@@ -1594,7 +1664,7 @@ function ReceiveModal({ ctx }) {
 export default function BusinessApp({
   token, user, lang, setLang, balance, apiFetch, flash,
   notifications = [], unreadCount = 0, showNotif = false, onToggleNotif,
-  onDeposit, onWithdraw, onTransfer, onKyc, onSettings, onSupport, onChangePassword, onLogout, onServices,
+  onDeposit, onWithdraw, onTransfer, onKyc, onSettings, onSupport, onChangePassword, onLogout, onServices, onToken,
   // Kont patikilye sou òdinatè: menm tablo bò lajè a, san pati antrepriz yo.
   personal = false, verified = false, kycPending = false,
   // shell: sèlman ba anwo + ray la, ak `children` kòm kontni (lòt ekran sit la sou òdinatè).
@@ -1636,6 +1706,7 @@ export default function BusinessApp({
   const [types, setTypes] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showReceive, setShowReceive] = useState(false);
+  const [showDevices, setShowDevices] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -1940,7 +2011,7 @@ export default function BusinessApp({
 
 
 
-  const ctx = { hidden, setHidden, setReceipt, cardReveal, toggleCard, dark, personal, mode, theme, usd, verified, kycPending, t, lang, user, token, apiFetch, flash, balance, ops, months, stats, recentPeople, types, biz, profile, bizStatus, approved, bizName, loading, load, search, setSearch, setPage, setShowReceive, describe, dateFmt, timeFmt, hello, firstName, isIn, isOut, pageHeader, onDeposit, onWithdraw, onTransfer, onKyc, onSettings, onSupport, onChangePassword, onLogout, onServices };
+  const ctx = { hidden, setHidden, setReceipt, cardReveal, toggleCard, dark, personal, mode, theme, usd, verified, kycPending, t, lang, user, token, apiFetch, flash, balance, ops, months, stats, recentPeople, types, biz, profile, bizStatus, approved, bizName, loading, load, search, setSearch, setPage, setShowReceive, describe, dateFmt, timeFmt, hello, firstName, isIn, isOut, pageHeader, onDeposit, onWithdraw, onTransfer, onKyc, onSettings, onSupport, onChangePassword, onLogout, onServices, onToken, setShowDevices };
 
   return (
     <div className="min-h-screen w-full" style={{ background: K.bg, color: K.ink }} onClick={() => { if (menuOpen) setMenuOpen(false); if (langOpen) setLangOpen(false); }}>
@@ -1965,6 +2036,7 @@ export default function BusinessApp({
       </div>
       {bottomNav}
       {showReceive && <ReceiveModal ctx={ctx} />}
+      {showDevices && <DevicesModal ctx={ctx} onClose={() => setShowDevices(false)} />}
       {receipt && <ReceiptModal ctx={ctx} op={receipt} onClose={() => setReceipt(null)} />}
       {cardGate && <PinGate ctx={ctx} onClose={() => setCardGate(false)} onOk={() => { setCardGate(false); setCardReveal(true); }} />}
       {showKeys && (

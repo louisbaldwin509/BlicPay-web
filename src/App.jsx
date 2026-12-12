@@ -2474,6 +2474,16 @@ export default function BlicPayApp() {
     flash(tt("Pwofil ou mizajou."));
   }
 
+  // Sèvè a voye yon nouvo token (lòt sesyon yo fèmen) → kenbe l pou navigatè sa a.
+  function adoptToken(tk) {
+    if (!tk) return;
+    setToken(tk);
+    try {
+      const saved = JSON.parse(localStorage.getItem('blicpay_session') || 'null');
+      if (saved) localStorage.setItem('blicpay_session', JSON.stringify({ ...saved, token: tk }));
+    } catch { /* pa enpòtan */ }
+  }
+
   async function submitChangePassword() {
     setPwError('');
     if (!pwForm.current) {
@@ -2914,6 +2924,7 @@ export default function BlicPayApp() {
             onKyc={() => { setKycStep('entwo'); setView('kyc'); }}
             onSettings={() => setView('settings')} onSupport={() => { setSupportSent(false); setView('support'); }}
             onChangePassword={() => { setPwForm({ current: '', next: '', confirm: '' }); setPwError(''); setView('changepassword'); }}
+            onToken={adoptToken}
             onLogout={logout}
             personal={isPersonalDesk} verified={accountVerified} kycPending={kycStatus === 'annatant'}
             initialPage={deskPage} onMode={setDeskMode}
@@ -5874,6 +5885,7 @@ export default function BlicPayApp() {
           onKyc={() => { setKycStep('entwo'); setView('kyc'); }}
           onSettings={() => setView('settings')} onSupport={() => { setSupportSent(false); setView('support'); }}
           onChangePassword={() => { setPwForm({ current: '', next: '', confirm: '' }); setPwError(''); setView('changepassword'); }}
+            onToken={adoptToken}
           onLogout={logout}
           personal={user?.accountType !== 'business'} verified={accountVerified} kycPending={kycStatus === 'annatant'}
         >{content}</BusinessApp>
