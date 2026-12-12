@@ -372,8 +372,12 @@ function ReceiptModal({ ctx, op, onClose }) {
     const w = window.open('', '_blank', 'width=520,height=720');
     if (!w) return;
     const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(t('r_title'))} ${esc(ref)}</title><style>body{font-family:Inter,Arial,sans-serif;color:#0B1B33;margin:40px}h1{font-size:18px;margin:16px 0 2px}.amt{font-size:32px;font-weight:700;margin:18px 0}.row{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid #E5EAF2;font-size:13px}.row span:first-child{color:#6B7684}.foot{margin-top:28px;font-size:11px;color:#6B7684}</style></head><body><img src="${location.origin}/brand/logo-full.png" style="height:40px"><h1>${esc(t('r_title'))}</h1><div style="color:#6B7684;font-size:12px">${esc(ref)}</div><div class="amt">${plus ? '+' : '−'}${esc(htg(op.amount))}</div>${rows.map(([k, v]) => `<div class="row"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}<div class="foot">${esc(t('r_foot'))}</div><script>window.onload=()=>{window.print()}<\/script></body></html>`);
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(t('r_title'))} ${esc(ref)}</title><style>body{font-family:Inter,Arial,sans-serif;color:#0B1B33;margin:40px}h1{font-size:18px;margin:16px 0 2px}.amt{font-size:32px;font-weight:700;margin:18px 0}.row{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid #E5EAF2;font-size:13px}.row span:first-child{color:#6B7684}.foot{margin-top:28px;font-size:11px;color:#6B7684}</style></head><body><img src="${location.origin}/brand/logo-full.png" style="height:40px"><h1>${esc(t('r_title'))}</h1><div style="color:#6B7684;font-size:12px">${esc(ref)}</div><div class="amt">${plus ? '+' : '−'}${esc(htg(op.amount))}</div>${rows.map(([k, v]) => `<div class="row"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}<div class="foot">${esc(t('r_foot'))}</div></body></html>`);
     w.document.close();
+    // Pa gen script anndan fenèt la (CSP a entèdi script inline) — nou lanse enpresyon an depi isit la.
+    const go = () => { try { w.focus(); w.print(); } catch { /* fenèt fèmen */ } };
+    const img = w.document.querySelector('img');
+    if (img && !img.complete) { img.onload = go; img.onerror = go; } else setTimeout(go, 150);
   };
   return (
     <Modal onClose={onClose}>
